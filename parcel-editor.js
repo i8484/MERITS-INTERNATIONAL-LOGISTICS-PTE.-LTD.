@@ -100,18 +100,21 @@ async function loadEvents() {
   if (!parcel) return;
   const list = document.getElementById("event-list");
   const { data, error } = await supabase.from("parcel_events")
-    .select("status,location,description,event_time,is_public")
+    .select("status,location,description,event_time,is_public,movement_tag,image_urls")
     .eq("parcel_id", parcel.id).order("event_time", { ascending: false });
   if (error) {
     list.textContent = "Tracking updates could not be loaded: " + error.message;
     return;
   }
-  list.innerHTML = (data || []).map(event =>
-    "<li><b>" + escape(String(event.status || "").replaceAll("_"," ")) + "</b> · " +
-    (event.is_public ? "Public" : "Private") + "<p>" + escape(event.location || "") +
-    "</p><p>" + escape(event.description || "") + "</p><small>" +
-    new Date(event.event_time).toLocaleString() + "</small></li>"
-  ).join("") || "<li>No tracking updates have been recorded.</li>";
+  list.innerHTML = (data || []).map(event => {
+    const photos = (Array.isArray(event.image_urls) ? event.image_urls : []).map(url =>
+      '<a href="' + escape(url) + '" target="_blank" rel="noopener"><img class="event-photo-thumb" src="' + escape(url) + '" alt="Shipment update photo" loading="lazy"></a>'
+    ).join("");
+    return "<li><b>" + escape(event.movement_tag || String(event.status || "").replaceAll("_"," ")) + "</b> · " +
+      (event.is_public ? "Public" : "Private") + "<p>" + escape(event.location || "") +
+      "</p><p>" + escape(event.description || "") + "</p>" + (photos ? '<div class="event-photo-row">' + photos + "</div>" : "") +
+      "<small>" + new Date(event.event_time).toLocaleString() + "</small></li>";
+  }).join("") || "<li>No tracking updates have been recorded.</li>";
 }
 
 async function start() {
@@ -190,42 +193,57 @@ async function start() {
   });
 
   document.getElementById("add-tracking-update").addEventListener("click", async () => {
-    if (!parcel) {
-      show("Save the shipment first. Then you can add tracking updates.", "error");
-      return;
-    }
+    if (!parcel) { show("Save the shipment first. Then you can add tracking updates.", "error"); return; }
     const panel = document.getElementById("event-form");
     const description = panel.querySelector('[name="description"]');
-    if (!description.value.trim()) {
-      description.focus();
-      show("Enter the verified tracking update description.", "error");
-      return;
-    }
+    const movementTag = panel.querySelector('[name="movement_tag"]');
+    if (!movementTag.value) { movementTag.focus(); show("Choose the shipment movement tag.", "error"); return; }
+    if (!description.value.trim()) { description.focus(); show("Enter the verified tracking update description.", "error"); return; }
     const button = document.getElementById("add-tracking-update");
+    const photoInputs = [panel.querySelector('[name="photo_1"]'), panel.querySelector('[name="photo_2"]')];
+    const photos = photoInputs.map(input => input.files?.[0]).filter(Boolean);
+    for (const file of photos) {
+      if (!["image/jpeg","image/png","image/webp"].includes(file.type)) { show("Photos must be JPG, PNG or WebP images.", "error"); return; }
+      if (file.size > 5 * 1024 * 1024) { show("Each photo must be 5 MB or smaller.", "error"); return; }
+    }
     button.disabled = true;
+    button.textContent = photos.length ? "Uploading photos…" : "Publishing update…";
     try {
+      const imageUrls = [];
+      for (const file of photos) {
+        const extension = file.type === "image/jpeg" ? "jpg" : file.type === "image/png" ? "png" : "webp";
+        const path = parcel.id + "/" + crypto.randomUUID() + "." + extension;
+        const { error: uploadError } = await supabase.storage.from("parcel-updates").upload(path, file, {
+          cacheControl: "3600", upsert: false, contentType: file.type
+        });
+        if (uploadError) throw uploadError;
+        const { data: publicData } = supabase.storage.from("parcel-updates").getPublicUrl(path);
+        if (!publicData?.publicUrl) throw new Error("Could not create the public photo link.");
+        imageUrls.push(publicData.publicUrl);
+      }
+      button.textContent = "Publishing update…";
       const { error } = await supabase.from("parcel_events").insert({
-        parcel_id: parcel.id,
-        status: parcel.status,
+        parcel_id: parcel.id, status: parcel.status, movement_tag: movementTag.value,
         location: panel.querySelector('[name="location"]').value.trim() || null,
-        description: description.value.trim(),
+        description: description.value.trim(), image_urls: imageUrls,
         event_time: panel.querySelector('[name="event_time"]').value
           ? new Date(panel.querySelector('[name="event_time"]').value).toISOString()
           : new Date().toISOString(),
-        is_public: panel.querySelector('[name="is_public"]').checked,
-        created_by: admin.id
+        is_public: panel.querySelector('[name="is_public"]').checked, created_by: admin.id
       });
       if (error) throw error;
       panel.querySelectorAll("input,textarea").forEach(control => {
         if (control.type === "checkbox") control.checked = control.name === "is_public";
         else control.value = "";
       });
-      show("Tracking update added.", "success");
+      movementTag.value = "";
+      show("Shipment movement update published" + (photos.length ? " with " + photos.length + " photo(s)." : "."), "success");
       await loadEvents();
     } catch (error) {
       show("Tracking update was not saved: " + error.message, "error");
     } finally {
       button.disabled = false;
+      button.textContent = "Publish tracking update";
     }
   });
 }
