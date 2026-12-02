@@ -1,0 +1,48 @@
+const LEAFLET_CSS="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+const LEAFLET_JS="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+let leafletPromise;
+export function loadLeaflet(){
+ if(window.L)return Promise.resolve(window.L);
+ if(!leafletPromise)leafletPromise=new Promise((resolve,reject)=>{
+  if(!document.querySelector('link[data-leaflet]')){const link=document.createElement("link");link.rel="stylesheet";link.href=LEAFLET_CSS;link.dataset.leaflet="1";document.head.append(link);}
+  const script=document.createElement("script");script.src=LEAFLET_JS;script.async=true;script.onload=()=>resolve(window.L);script.onerror=()=>reject(new Error("The map library could not be loaded. Check your internet connection and refresh."));document.head.append(script);
+ });
+ return leafletPromise;
+}
+export async function geocodePlace(query){
+ const url="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q="+encodeURIComponent(query);
+ const response=await fetch(url,{headers:{Accept:"application/json"}});
+ if(!response.ok)throw new Error("Location search is temporarily unavailable.");
+ const rows=await response.json();if(!rows.length)throw new Error("No matching location found. Try adding a city and country.");
+ return {label:rows[0].display_name,lat:Number(rows[0].lat),lng:Number(rows[0].lon)};
+}
+export async function reverseGeocode(lat,lng){
+ try{const response=await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+lat+"&lon="+lng,{headers:{Accept:"application/json"}});if(response.ok){const data=await response.json();if(data.display_name)return data.display_name;}}catch(_){}
+ return lat.toFixed(5)+", "+lng.toFixed(5);
+}
+export async function routeGeometry(points,mode){
+ if(points.length<2)return {coordinates:[],distance_m:null,duration_s:null,source:"none"};
+ if(String(mode||"").toLowerCase().includes("road")){
+  const coords=points.map(p=>p.lng+","+p.lat).join(";");
+  try{const response=await fetch("https://router.project-osrm.org/route/v1/driving/"+coords+"?overview=full&geometries=geojson");
+   if(response.ok){const data=await response.json();if(data.routes?.[0])return {coordinates:data.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]),distance_m:data.routes[0].distance,duration_s:data.routes[0].duration,source:"OSRM road route"};}
+  }catch(_){}
+ }
+ return {coordinates:points.map(p=>[p.lat,p.lng]),distance_m:null,duration_s:null,source:"route overview"};
+}
+export async function drawRouteMap(container,data,{interactive=false,onMapClick=null}={}){
+ const L=await loadLeaflet();
+ const map=L.map(container,{scrollWheelZoom:interactive}).setView([20,0],2);
+ L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+ const points=[data?.origin,data?.destination].filter(Boolean);
+ const all=[data?.origin,...(data?.waypoints||[]),data?.destination].filter(p=>Number.isFinite(Number(p?.lat))&&Number.isFinite(Number(p?.lng)));
+ if(all.length){
+  all.forEach((p,i)=>L.marker([p.lat,p.lng]).addTo(map).bindPopup((i===0?"Origin":i===all.length-1?"Destination":"Checkpoint")+": "+String(p.label||"Route point")));
+  const line=(data?.geometry?.length?data.geometry:all.map(p=>[p.lat,p.lng]));
+  if(line.length>1)L.polyline(line,{color:"#1764d8",weight:5,opacity:.88,dashArray:data?.geometry?.length?null:"9 8"}).addTo(map);
+  map.fitBounds(L.latLngBounds(all.map(p=>[p.lat,p.lng])),{padding:[35,35],maxZoom:7});
+ }else map.setView([20,0],2);
+ if(interactive&&onMapClick)map.on("click",e=>onMapClick({lat:e.latlng.lat,lng:e.latlng.lng}));
+ setTimeout(()=>map.invalidateSize(),180);
+ return map;
+}
