@@ -60,13 +60,13 @@ export async function drawRouteMap(container,data,{interactive=false,onMapClick=
     routeLine.on("pm:edit",publishGeometry);routeLine.on("pm:change",publishGeometry);
    }
   }
-  const bounds=all.map(p=>[p.lat,p.lng]);
-  if(data?.current_position&&Number.isFinite(Number(data.current_position.lat))&&Number.isFinite(Number(data.current_position.lng)))bounds.push([data.current_position.lat,data.current_position.lng]);
-  map.fitBounds(L.latLngBounds(bounds),{padding:[35,35],maxZoom:7});
  }
+ const bounds=all.map(p=>[p.lat,p.lng]);
+ if(data?.current_position&&Number.isFinite(Number(data.current_position.lat))&&Number.isFinite(Number(data.current_position.lng)))bounds.push([data.current_position.lat,data.current_position.lng]);
+ if(bounds.length)map.fitBounds(L.latLngBounds(bounds),{padding:[45,45],maxZoom:7});
  if(data?.current_position&&Number.isFinite(Number(data.current_position.lat))&&Number.isFinite(Number(data.current_position.lng))){
   const cp=data.current_position;
-  const marker=L.marker([cp.lat,cp.lng],{draggable:interactive&&Boolean(onCurrentPositionChange),autoPan:interactive&&Boolean(onCurrentPositionChange),zIndexOffset:1000,icon:L.divIcon({className:"",html:'<div style="width:34px;height:34px;border:3px solid #fff;border-radius:50%;background:#1764d8;box-shadow:0 2px 9px #142b4b66;display:grid;place-items:center;font-size:17px">🚢</div>',iconSize:[34,34],iconAnchor:[17,17]})}).addTo(map).bindPopup("<b>Current parcel position</b><br>"+String(cp.label||"Position set by MERITS"));
+  const marker=L.marker([cp.lat,cp.lng],{draggable:interactive&&Boolean(onCurrentPositionChange),autoPan:interactive&&Boolean(onCurrentPositionChange),zIndexOffset:1000,icon:L.divIcon({className:"",html:'<div style="width:42px;height:42px;border:3px solid #fff;border-radius:50% 50% 50% 8px;transform:rotate(-45deg);background:#0756a6;box-shadow:0 3px 12px #142b4b77;display:grid;place-items:center"><span style="display:block;transform:rotate(45deg);font-size:21px;line-height:1">🚢</span></div>',iconSize:[42,42],iconAnchor:[21,38]})}).addTo(map).bindPopup("<b>🚢 Ship position</b><br>"+String(cp.label||"Position set by MERITS")+(interactive&&onCurrentPositionChange?"<br><small>Drag the ship to move it</small>":""));
   if(interactive)marker.on("dragend",()=>{const p=marker.getLatLng();onCurrentPositionChange?.({lat:p.lat,lng:p.lng});});
  }
  if(interactive&&onMapClick)map.on("click",e=>onMapClick({lat:e.latlng.lat,lng:e.latlng.lng}));
