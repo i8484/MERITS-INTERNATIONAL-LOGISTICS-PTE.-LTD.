@@ -207,3 +207,8 @@ body{background:#f5f8fc;color:var(--brand-text);font-family:"DM Sans",Arial,sans
 .customer-map-note{margin:10px 0 0;color:#8593a5;font-size:10px;line-height:1.5}
 .map-unavailable{padding:22px;color:#71839b;font-size:12px}
 @media(max-width:700px){.customer-route-map{padding:13px;margin:17px 0}.customer-route-map-canvas{height:280px}.customer-map-heading h3{font-size:16px}}
+
+/* Customer shipment update photos */
+.tracking-event-photos{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px}
+.tracking-event-photos a{display:block;width:min(180px,calc(50% - 5px));height:132px;border:1px solid #e1e9f3;border-radius:10px;overflow:hidden;background:#f3f6fa}
+.tracking-event-photos img{width:100%;height:100%;object-fit:cover;display:block}
