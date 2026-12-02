@@ -23,16 +23,24 @@ async function loadAdminMessages(){
  if(!activeChatId)return;
  const {data,error}=await supabase.rpc("admin_chat_read",{p_thread_id:activeChatId});
  if(error){chatMessages.innerHTML='<p class="chat-inbox-empty">'+chatEsc(error.message)+'</p>';return;}
- chatMessages.innerHTML=(data||[]).map(m=>'<article class="chat-message '+(m.sender_role==="admin"?"from-admin":"from-customer")+'"><small>'+chatEsc(m.sender_role==="admin"?"MERITS Support":m.sender_name)+' · '+chatEsc(m.created_at?new Date(m.created_at).toLocaleString():"")+'</small><p>'+chatEsc(m.message)+'</p></article>').join("")||'<p class="chat-inbox-empty">No messages yet.</p>';
+ chatMessages.innerHTML=(data||[]).map(m=>'<article class="chat-message '+(m.sender_role==="admin"?"from-admin":"from-customer")+'"><small>'+chatEsc(m.sender_role==="admin"?"MERITS Support":m.sender_name)+' · '+chatEsc(m.created_at?new Date(m.created_at).toLocaleString():"")+'</small>'+(m.message?'<p>'+chatEsc(m.message)+'</p>':"")+(m.image_path?'<a class="admin-chat-image" href="'+chatEsc(supabase.storage.from("shipment-chat").getPublicUrl(m.image_path).data.publicUrl)+'" target="_blank" rel="noopener"><img src="'+chatEsc(supabase.storage.from("shipment-chat").getPublicUrl(m.image_path).data.publicUrl)+'" alt="Chat attachment"></a>':"")+'</article>').join("")||'<p class="chat-inbox-empty">No messages yet.</p>';
  chatMessages.scrollTop=chatMessages.scrollHeight;
 }
 chatForm?.addEventListener("submit",async e=>{
- e.preventDefault();if(!activeChatId)return;const input=chatForm.elements.message,button=chatForm.querySelector("button"),message=input.value.trim();if(!message)return;
- button.disabled=true;button.textContent="Sending…";chatFeedback.className="form-feedback";
- const {error}=await supabase.rpc("admin_chat_send",{p_thread_id:activeChatId,p_message:message});
- if(error){chatFeedback.textContent=error.message;chatFeedback.className="form-feedback error";}
- else{input.value="";chatFeedback.textContent="Reply sent.";chatFeedback.className="form-feedback success";await loadAdminMessages();await loadChatThreads();}
+ e.preventDefault();if(!activeChatId)return;
+ const input=chatForm.elements.message,file=chatForm.elements.image?.files?.[0],button=chatForm.querySelector("button"),message=input.value.trim();
+ if(!message&&!file)return;
+ if(file&&(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024)){chatFeedback.textContent="Choose a JPG, PNG or WebP image up to 5 MB.";chatFeedback.className="form-feedback error";return;}
+ button.disabled=true;button.textContent="Sending…";chatFeedback.className="form-feedback";let imagePath=null;
+ try{
+  if(file){const ext=file.type==="image/jpeg"?"jpg":file.type.split("/")[1];imagePath=activeChatId+"/admin/"+crypto.randomUUID()+"."+ext;
+   const up=await supabase.storage.from("shipment-chat").upload(imagePath,file,{contentType:file.type,upsert:false});if(up.error)throw up.error;}
+  const {error}=await supabase.rpc("admin_chat_send",{p_thread_id:activeChatId,p_message:message,p_image_path:imagePath});if(error)throw error;
+  input.value="";if(chatForm.elements.image)chatForm.elements.image.value="";const note=document.getElementById("admin-chat-image-name");if(note)note.textContent="";
+  chatFeedback.textContent="Reply sent.";chatFeedback.className="form-feedback success";await loadAdminMessages();await loadChatThreads();
+ }catch(err){chatFeedback.textContent=err.message||"Could not send reply.";chatFeedback.className="form-feedback error";}
  button.disabled=false;button.textContent="Send reply";
 });
+chatForm?.elements.image?.addEventListener("change",e=>{const note=document.getElementById("admin-chat-image-name");if(note)note.textContent=e.target.files[0]?.name||"";});
 document.getElementById("admin-chat-refresh")?.addEventListener("click",async()=>{await loadChatThreads();await loadAdminMessages();});
 if(chatThreads){await loadChatThreads();setInterval(async()=>{await loadChatThreads();await loadAdminMessages();},5000);}
