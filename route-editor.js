@@ -14,7 +14,7 @@ export function initRouteEditor({form,onStatus=()=>{}}){
  async function redraw(){
   const points=[state.origin,...state.waypoints,state.destination].filter(valid);
   if(points.length>=2&&!state.customGeometry){const route=await routeGeometry(points,modeInput.value);state.geometry=route.coordinates;state.distance_m=route.distance_m;state.duration_s=route.duration_s;state.source=route.source;}
-  else{state.geometry=[];state.distance_m=null;state.duration_s=null;state.source="";}
+  else if(points.length<2){state.geometry=[];state.distance_m=null;state.duration_s=null;state.source="";state.customGeometry=false;}
   if(map){map.remove();map=null;}
   host.innerHTML="";
   map=await drawRouteMap(host,serial(),{interactive:true,editableGeometry:routeEditEnabled&&points.length>=2,onGeometryChange:coordinates=>{state.geometry=coordinates;state.customGeometry=true;state.source="Manual route shape";if(coordinates.length>=2){state.origin={...(state.origin||{}),lat:coordinates[0][0],lng:coordinates[0][1],label:state.origin?.label||"Route origin"};const last=coordinates[coordinates.length-1];state.destination={...(state.destination||{}),lat:last[0],lng:last[1],label:state.destination?.label||"Route destination"};}state.distance_m=null;state.duration_s=null;document.getElementById("route-distance").textContent="Custom route shape — save to publish";tell("Route shape changed. Drag the white handles to bend the line; save the shipment to publish it.","success");},onMapClick:placementMode?async point=>{
@@ -30,8 +30,8 @@ export function initRouteEditor({form,onStatus=()=>{}}){
     if(busy)return;busy=true;tell("Updating route from the moved "+moved.kind+" marker…");
     try{
       const label=await reverseGeocode(moved.lat,moved.lng),point={lat:moved.lat,lng:moved.lng,label};
-      if(moved.kind==="origin"){state.origin=point;originInput.value=label;}
-      else if(moved.kind==="destination"){state.destination=point;destInput.value=label;}
+      if(moved.kind==="origin"){state.origin=point;originInput.value=label;if(state.customGeometry&&state.geometry.length)state.geometry[0]=[point.lat,point.lng];}
+      else if(moved.kind==="destination"){state.destination=point;destInput.value=label;if(state.customGeometry&&state.geometry.length)state.geometry[state.geometry.length-1]=[point.lat,point.lng];}
       else state.waypoints[moved.index]=point;
       await redraw();tell(moved.kind.charAt(0).toUpperCase()+moved.kind.slice(1)+" marker moved. The route line has been recalculated. Save changes to keep it.","success");
     }catch(e){tell(e.message,"error");}finally{busy=false;}
