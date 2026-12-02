@@ -93,3 +93,12 @@
 /* Current parcel position controls */
 .route-current-tools small{display:block;margin-top:8px;color:#52647b;font-size:12px;line-height:1.5;}
 .route-current-tools #route-clear-current{margin-top:7px;}
+
+/* Dedicated parcel-position workspace */
+.page-intro-actions,.position-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.position-panel{display:grid;gap:18px}
+.position-actions{margin:4px 0}
+.position-panel .route-map-shell{margin-top:4px}
+.position-panel .parcel-route-map{min-height:430px}
+.position-panel .form-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+@media(max-width:640px){.position-panel .parcel-route-map{min-height:340px}.page-intro-actions{width:100%}.page-intro-actions a{flex:1;text-align:center}}
