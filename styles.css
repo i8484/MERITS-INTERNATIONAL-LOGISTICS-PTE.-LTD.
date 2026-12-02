@@ -284,3 +284,5 @@ body{background:#f5f8fc;color:var(--brand-text);font-family:"DM Sans",Arial,sans
  .customer-chat-dialog-head{padding:calc(12px + env(safe-area-inset-top)) 14px 12px}
  .customer-chat-send{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
 }
+
+.customer-chat-overlay[hidden]{display:none!important}
