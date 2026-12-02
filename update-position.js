@@ -29,11 +29,11 @@ document.getElementById("set-position-by-search").addEventListener("click",async
  if(!current){tell("Select a parcel first.","error");return;}
  const query=positionSearch.value.trim();if(!query){positionSearch.focus();tell("Enter the current town, city, port or address first.","error");return;}
  const b=document.getElementById("set-position-by-search");b.disabled=true;b.textContent="Finding location…";
- try{const point=await geocodePlace(query);point.label=query;setPosition(point);await draw();tell("Position set to "+query+". Press Save parcel position to publish it.","success");}
+ try{const point=await geocodePlace(query);point.label=query;setPosition(point,false);await draw();tell("Position set to "+query+". Press Save parcel position to publish it.","success");}
  catch(e){tell(e.message,"error");}
  finally{b.disabled=false;b.textContent="Set position from location";}
 });
-function setPosition(point){current.route_data={...(current.route_data||{}),current_position:point,updated_at:new Date().toISOString()};dirty=true;save.disabled=false;updateLabel();draw().catch(e=>tell(e.message,"error"));tell("Position changed. Save to publish this location to customer tracking.","success");}
+function setPosition(point,redrawMap=true){current.route_data={...(current.route_data||{}),current_position:point,updated_at:new Date().toISOString()};dirty=true;save.disabled=false;updateLabel();if(redrawMap)draw().catch(e=>tell(e.message,"error"));tell("Position changed. Save to publish this location to customer tracking.","success");}
 async function loadSelected(){
  const id=select.value;current=parcels.find(p=>p.id===id)||null;dirty=false;save.disabled=!current;
  if(!current){if(map){map.remove();map=null;}host.innerHTML="";label.textContent="Choose a parcel to view its route";return;}
