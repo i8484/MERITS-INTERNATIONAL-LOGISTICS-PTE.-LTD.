@@ -124,6 +124,8 @@ async function start() {
     return;
   }
 
+  routeEditor = initRouteEditor({ form });
+
   if (parcelId) {
     show("Loading parcel…");
     const { data, error } = await supabase.from("parcels").select("*").eq("id", parcelId).maybeSingle();
