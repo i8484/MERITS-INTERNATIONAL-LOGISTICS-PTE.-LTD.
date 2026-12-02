@@ -29,12 +29,20 @@ export async function routeGeometry(points,mode){
  }
  return {coordinates:points.map(p=>[p.lat,p.lng]),distance_m:null,duration_s:null,source:"route overview"};
 }
-export async function drawRouteMap(container,data,{interactive=false,onMapClick=null,onCurrentPositionChange=null}={}){
+export async function drawRouteMap(container,data,{interactive=false,onMapClick=null,onCurrentPositionChange=null,onRoutePointChange=null}={}){
  const L=await loadLeaflet(),map=L.map(container,{scrollWheelZoom:interactive}).setView([20,0],2);
  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
- const all=[data?.origin,...(data?.waypoints||[]),data?.destination].filter(p=>Number.isFinite(Number(p?.lat))&&Number.isFinite(Number(p?.lng)));
+ const routeMarkers=[];
+ if(data?.origin&&Number.isFinite(Number(data.origin.lat))&&Number.isFinite(Number(data.origin.lng)))routeMarkers.push({point:data.origin,kind:"origin",index:0});
+ (data?.waypoints||[]).forEach((point,index)=>{if(Number.isFinite(Number(point?.lat))&&Number.isFinite(Number(point?.lng)))routeMarkers.push({point,kind:"waypoint",index});});
+ if(data?.destination&&Number.isFinite(Number(data.destination.lat))&&Number.isFinite(Number(data.destination.lng)))routeMarkers.push({point:data.destination,kind:"destination",index:0});
+ const all=routeMarkers.map(item=>item.point);
  if(all.length){
-  all.forEach((p,i)=>L.marker([p.lat,p.lng]).addTo(map).bindPopup((i===0?"Origin":i===all.length-1?"Destination":"Checkpoint")+": "+String(p.label||"Route point")));
+  routeMarkers.forEach(({point,kind,index})=>{
+   const title=kind==="origin"?"Origin":kind==="destination"?"Destination":"Checkpoint";
+   const marker=L.marker([point.lat,point.lng],{draggable:interactive&&Boolean(onRoutePointChange),autoPan:interactive&&Boolean(onRoutePointChange),zIndexOffset:kind==="origin"?300:kind==="destination"?300:200}).addTo(map).bindPopup("<b>"+title+"</b><br>"+String(point.label||"Route point")+(interactive&&onRoutePointChange?"<br><small>Drag to reposition</small>":""));
+   if(interactive&&onRoutePointChange)marker.on("dragend",()=>{const pos=marker.getLatLng();onRoutePointChange({kind,index,lat:pos.lat,lng:pos.lng});});
+  });
   const line=(data?.geometry?.length?data.geometry:all.map(p=>[p.lat,p.lng]));
   if(line.length>1)L.polyline(line,{color:"#1764d8",weight:5,opacity:.88,dashArray:data?.geometry?.length?null:"9 8"}).addTo(map);
   const bounds=all.map(p=>[p.lat,p.lng]);
