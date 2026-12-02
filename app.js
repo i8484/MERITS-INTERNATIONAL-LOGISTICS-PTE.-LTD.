@@ -13,6 +13,46 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const pretty=v=>String(v||"In transit").replace(/[_-]+/g," ").replace(/\b\w/g,c=>c.toUpperCase());
 const date=v=>{if(!v)return "";const d=new Date(v);return Number.isNaN(d.getTime())?"":new Intl.DateTimeFormat(undefined,{day:"numeric",month:"short",year:"numeric",...(String(v).includes("T")?{hour:"2-digit",minute:"2-digit"}:{})}).format(d);};
 
+
+async function mountCustomerChat(box, trackingId){
+  const key="merits-chat:"+trackingId.toLowerCase();
+  const saved=localStorage.getItem(key);
+  const section=document.createElement("section");
+  section.className="tracking-chat";
+  section.innerHTML='<div class="tracking-chat-head"><div><span class="tracking-kicker">DIRECT SUPPORT</span><h3>Chat with MERITS</h3><p>Send a private message about this shipment. Our team can reply here.</p></div><span class="chat-secure-mark">🔒 Private</span></div><div class="customer-chat-access"></div><div class="customer-chat-panel" hidden><div class="customer-chat-messages" aria-live="polite"></div><form class="customer-chat-send"><textarea name="message" maxlength="4000" rows="2" placeholder="Write your message…" required></textarea><button class="primary-btn" type="submit">Send message</button></form><p class="chat-small-note">Messages are linked to this tracking reference and the registered contact email.</p></div>';
+  const history=box.querySelector(".tracking-history");
+  if(history)history.insertAdjacentElement("afterend",section);else box.append(section);
+  const access=section.querySelector(".customer-chat-access"),panel=section.querySelector(".customer-chat-panel"),list=section.querySelector(".customer-chat-messages");
+  let token=saved||"",poller=null;
+  const renderMessages=messages=>{
+    list.innerHTML=(messages||[]).map(m=>'<article class="chat-message '+(m.sender_role==="customer"?"from-customer":"from-admin")+'"><small>'+esc(m.sender_role==="admin"?"MERITS Support":m.sender_name||"You")+' · '+esc(date(m.created_at))+'</small><p>'+esc(m.message)+'</p></article>').join("")||'<p class="chat-empty">No messages yet. Send us a message to get started.</p>';
+    list.scrollTop=list.scrollHeight;
+  };
+  const load=async()=>{
+    const {data,error}=await supabase.rpc("customer_chat_read",{p_tracking_id:trackingId,p_token:token});
+    if(error){if(poller)clearInterval(poller);localStorage.removeItem(key);token="";panel.hidden=true;access.innerHTML='<p class="chat-feedback">Your chat session needs to be verified again. Please enter your registered contact email below.</p>';showAccess();return;}
+    renderMessages(data);
+  };
+  const showAccess=()=>{
+    access.innerHTML='<form class="customer-chat-start"><label>Your name<input name="name" maxlength="120" autocomplete="name" placeholder="Your name" required></label><label>Registered sender or receiver email<input name="email" type="email" maxlength="254" autocomplete="email" placeholder="Email recorded on this shipment" required></label><button class="primary-btn" type="submit">Start secure chat</button><p class="chat-small-note">For privacy, the email must match the sender or receiver email registered with this tracking number.</p></form>';
+    access.querySelector("form").addEventListener("submit",async e=>{
+      e.preventDefault();const form=e.currentTarget,button=form.querySelector("button");button.disabled=true;button.textContent="Verifying…";
+      const {data,error}=await supabase.rpc("customer_chat_start",{p_tracking_id:trackingId,p_email:form.email.value.trim(),p_name:form.name.value.trim()});
+      if(error){form.insertAdjacentHTML("beforeend",'<p class="chat-feedback">'+esc(error.message)+'</p>');button.disabled=false;button.textContent="Start secure chat";return;}
+      token=data.token;localStorage.setItem(key,token);access.innerHTML='<p class="chat-feedback success">Secure chat connected. You can now message our team.</p>';panel.hidden=false;await load();poller=setInterval(load,5000);
+    });
+  };
+  if(token){panel.hidden=false;await load();if(token)setInterval(load,5000);else showAccess();}else showAccess();
+  section.querySelector(".customer-chat-send").addEventListener("submit",async e=>{
+    e.preventDefault();const form=e.currentTarget,input=form.elements.message,button=form.querySelector("button"),message=input.value.trim();if(!message)return;
+    button.disabled=true;button.textContent="Sending…";
+    const {error}=await supabase.rpc("customer_chat_send",{p_tracking_id:trackingId,p_token:token,p_message:message});
+    if(error){form.insertAdjacentHTML("beforeend",'<p class="chat-feedback">'+esc(error.message)+'</p>');}
+    else{input.value="";await load();}
+    button.disabled=false;button.textContent="Send message";
+  });
+}
+
 async function lookupShipment(id,box){
   box.className="tracking-result";
   box.innerHTML='<div class="loading-state"><span class="spinner"></span><h2>Finding your shipment</h2><p>Retrieving the latest available tracking information…</p></div>';
@@ -71,6 +111,7 @@ async function lookupShipment(id,box){
       <p class="tracking-footnote">Information shown reflects the latest updates published by MERITS INTERNATIONAL LOGISTICS.</p>`;
     const mapNode=box.querySelector("#customer-route-map");
     if(mapNode){try{await drawRouteMap(mapNode,p.route_data);}catch(mapError){console.warn("Shipment map unavailable:",mapError);mapNode.innerHTML='<p class="map-unavailable">Map preview is temporarily unavailable.</p>';}}
+    await mountCustomerChat(box,p.tracking_id);
   }catch(err){console.error("Tracking lookup error:",err);box.innerHTML='<div class="notice-state"><span class="notice-symbol">!</span><h2>Tracking temporarily unavailable</h2><p>We could not retrieve the shipment details. Please try again shortly.</p></div>';}
 }
 
