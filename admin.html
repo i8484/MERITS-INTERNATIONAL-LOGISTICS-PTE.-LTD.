@@ -39,7 +39,7 @@
       <div class="top-actions">
         <button class="icon-button" type="button" aria-label="Notifications">♧<i></i></button>
         <span class="avatar">A</span>
-        <button class="admin-menu" type="button">Admin <span>⌄</span></button>
+        <span class="admin-menu" data-admin-email>Admin</span><button class="admin-menu" data-sign-out type="button">Sign out</button>
       </div>
     </header>
 
@@ -63,7 +63,7 @@
 
       <section class="workspace-grid">
         <article class="panel shipments-panel" id="shipments">
-          <div class="panel-heading"><div class="heading-title"><span class="heading-icon">✈</span><h2>Recent Shipments</h2></div><a href="#shipments" class="text-link">View all <span>→</span></a></div>
+          <div class="panel-heading"><div class="heading-title"><span class="heading-icon">✈</span><h2>Recent Shipments</h2></div><a href="./shipments.html" class="text-link">View all <span>→</span></a></div>
           <div class="table-wrap"><table><thead><tr><th>Tracking #</th><th>Status</th><th>Location</th><th>Last Updated</th></tr></thead><tbody></tbody></table></div>
           <div class="empty-state"><span class="empty-icon">▤</span><strong>No shipments yet</strong><p>Shipment records will appear here when added.</p></div>
         </article>
@@ -101,5 +101,5 @@
     </div>
   </main>
 </div>
-<script src="./admin.js?v=1"></script>\n</body>
+<script type="module" src="./admin.js?v=2"></script>\n</body>
 </html>
