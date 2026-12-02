@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#082b52">
+  <title>Dashboard | MERITS INTERNATIONAL LOGISTICS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./admin.css?v=1">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="./admin.html" aria-label="Merits dashboard home">
+      <span class="brand-mark"><svg viewBox="0 0 64 64" role="img" aria-label="MERITS globe logo"><circle cx="31" cy="31" r="22" fill="none" stroke="currentColor" stroke-width="2.8"/><ellipse cx="31" cy="31" rx="10" ry="22" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 31h42M15 19h32M15 43h32M8 49c14 2 29-2 43-13" fill="none" stroke="currentColor" stroke-width="2"/><path d="M44 9l13 2-7 11" fill="none" stroke="#56b4ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="brand-name">MERITS<small>INTERNATIONAL LOGISTICS</small></span>
+    </a>
+    <div class="side-rule"></div>
+    <nav class="side-nav" aria-label="Admin navigation">
+      <a class="nav-item selected" href="#overview"><span class="nav-icon">⌂</span>Dashboard</a>
+      <a class="nav-item" href="#shipments"><span class="nav-icon">⬡</span>Shipments</a>
+      <a class="nav-item" href="#tracking"><span class="nav-icon">⌕</span>Tracking</a>
+      <a class="nav-item" href="#quotes"><span class="nav-icon">▤</span>Quotes</a>
+      <a class="nav-item" href="#messages"><span class="nav-icon">▱</span>Messages</a>
+      <a class="nav-item" href="#settings"><span class="nav-icon">⚙</span>Settings</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="world-art" aria-hidden="true">◌</div>
+      <strong>Global Logistics.<br>Made Simple.</strong>
+      <span class="route-line"></span>
+    </div>
+  </aside>
+
+  <main class="main-area" id="overview">
+    <header class="topbar">
+      <label class="global-search"><span>⌕</span><input type="search" placeholder="Search shipments, tracking numbers..." aria-label="Search shipments and tracking numbers"></label>
+      <div class="top-actions">
+        <button class="icon-button" type="button" aria-label="Notifications">♧<i></i></button>
+        <span class="avatar">A</span>
+        <button class="admin-menu" type="button">Admin <span>⌄</span></button>
+      </div>
+    </header>
+
+    <div class="content">
+      <section class="welcome-banner">
+        <div class="welcome-copy">
+          <span class="banner-kicker">MERITS INTERNATIONAL LOGISTICS</span>
+          <h1>Welcome to your<br>workspace.</h1>
+          <p>Your logistics operations, organised in one place.</p>
+          <a class="primary-button" href="#shipments">View shipments <span>→</span></a>
+        </div>
+        <div class="banner-image" role="img" aria-label="Container ship at sea"></div>
+      </section>
+
+      <section class="metric-grid" aria-label="Overview summaries">
+        <article class="metric-card metric-blue"><div class="metric-icon">▣</div><div class="metric-copy"><span>Total Shipments</span><strong>—</strong><small>Awaiting data</small></div><div class="sparkline"></div></article>
+        <article class="metric-card metric-green"><div class="metric-icon">◎</div><div class="metric-copy"><span>Countries Served</span><strong>—</strong><small>Awaiting data</small></div><div class="sparkline"></div></article>
+        <article class="metric-card metric-purple"><div class="metric-icon">☺</div><div class="metric-copy"><span>Customer Satisfaction</span><strong>—</strong><small>Awaiting data</small></div><div class="sparkline"></div></article>
+        <article class="metric-card metric-orange"><div class="metric-icon">◷</div><div class="metric-copy"><span>On-Time Delivery</span><strong>—</strong><small>Awaiting data</small></div><div class="sparkline"></div></article>
+      </section>
+
+      <section class="workspace-grid">
+        <article class="panel shipments-panel" id="shipments">
+          <div class="panel-heading"><div class="heading-title"><span class="heading-icon">✈</span><h2>Recent Shipments</h2></div><a href="#shipments" class="text-link">View all <span>→</span></a></div>
+          <div class="table-wrap"><table><thead><tr><th>Tracking #</th><th>Status</th><th>Location</th><th>Last Updated</th></tr></thead><tbody></tbody></table></div>
+          <div class="empty-state"><span class="empty-icon">▤</span><strong>No shipments yet</strong><p>Shipment records will appear here when added.</p></div>
+        </article>
+        <article class="panel overview-panel" id="tracking">
+          <div class="panel-heading"><div class="heading-title"><span class="heading-icon">▥</span><h2>Shipment Overview</h2></div></div>
+          <div class="chart-empty">
+            <div class="chart-y"><span> </span><span> </span><span> </span><span> </span><span> </span></div>
+            <div class="chart-area"><div class="chart-gridline"></div><div class="chart-gridline"></div><div class="chart-gridline"></div><div class="chart-gridline"></div><div class="chart-placeholder"><span>Chart will appear when shipment data is available</span></div><div class="chart-months"><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span></div></div>
+          </div>
+        </article>
+      </section>
+
+      <section class="bottom-grid">
+        <article class="panel quick-panel">
+          <div class="panel-heading"><div class="heading-title"><span class="heading-icon">ϟ</span><h2>Quick Actions</h2></div></div>
+          <div class="quick-actions">
+            <button class="quick-action action-blue" type="button"><span>▣</span><b>Create<br>Shipment</b></button>
+            <button class="quick-action action-green" type="button"><span>⌕</span><b>Track<br>Shipment</b></button>
+            <button class="quick-action action-purple" type="button"><span>▤</span><b>Request<br>Quote</b></button>
+            <button class="quick-action action-orange" type="button"><span>☏</span><b>View<br>Messages</b></button>
+          </div>
+        </article>
+        <article class="panel system-panel">
+          <div class="panel-heading"><div class="heading-title"><span class="heading-icon shield">✓</span><h2>System Status</h2></div><span class="setup-pill">Setup pending</span></div>
+          <div class="system-list">
+            <div><span class="system-name"><i></i>Website</span><span class="system-state">Not connected</span></div>
+            <div><span class="system-name"><i></i>Tracking System</span><span class="system-state">Not connected</span></div>
+            <div><span class="system-name"><i></i>Database</span><span class="system-state">Not connected</span></div>
+            <div><span class="system-name"><i></i>Live Chat</span><span class="system-state">Not connected</span></div>
+          </div>
+          <div class="server-art" aria-hidden="true"><span></span><span></span><span></span></div>
+        </article>
+      </section>
+      <footer class="page-footer">MERITS INTERNATIONAL LOGISTICS PTE. LTD. <span>Admin interface preview</span></footer>
+    </div>
+  </main>
+</div>
+</body>
+</html>
