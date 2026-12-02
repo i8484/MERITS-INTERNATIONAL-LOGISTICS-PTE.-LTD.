@@ -32,7 +32,8 @@ async function lookupShipment(id,box){
       ${p.route_data&&p.route_data.origin&&p.route_data.destination?`<section class="customer-route-map"><div class="customer-map-heading"><div><span class="tracking-kicker">SHIPMENT ROUTE</span><h3>Journey overview</h3></div><span>Route map</span></div><div id="customer-route-map" class="customer-route-map-canvas"></div><p class="customer-map-note">Route overview only — this is not a live GPS position.</p></section>`:""}
       <section class="tracking-history"><div class="history-heading"><div><span class="tracking-kicker">SHIPMENT ACTIVITY</span><h3>Tracking history</h3></div><span>${(events||[]).length} update${(events||[]).length===1?"":"s"}</span></div><ol class="public-timeline">${history}</ol></section>
       <p class="tracking-footnote">Information shown reflects the latest updates published by MERITS INTERNATIONAL LOGISTICS.</p>`;
-    const mapNode=box.querySelector("#customer-route-map");\n    if(mapNode){try{await drawRouteMap(mapNode,p.route_data);}catch(mapError){console.warn("Shipment map unavailable:",mapError);mapNode.innerHTML="<p class=\\"map-unavailable\\">Map preview is temporarily unavailable.</p>";}}
+    const mapNode=box.querySelector("#customer-route-map");
+    if(mapNode){try{await drawRouteMap(mapNode,p.route_data);}catch(mapError){console.warn("Shipment map unavailable:",mapError);mapNode.innerHTML="<p class=\\"map-unavailable\\">Map preview is temporarily unavailable.</p>";}}
   }catch(err){console.error("Tracking lookup error:",err);box.innerHTML='<div class="notice-state"><span class="notice-symbol">!</span><h2>Tracking temporarily unavailable</h2><p>We could not retrieve the shipment details. Please try again shortly.</p></div>';}
 }
 
