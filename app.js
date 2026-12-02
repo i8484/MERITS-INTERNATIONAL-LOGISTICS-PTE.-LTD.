@@ -33,15 +33,16 @@ async function mountCustomerChat(box, trackingId){
   overlay.querySelector(".customer-chat-back").addEventListener("click",close);
   overlay.addEventListener("click",e=>{if(e.target===overlay)close();});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!overlay.hidden)close();});
-  const imageUrl=path=>supabase.storage.from("shipment-chat").getPublicUrl(path).data.publicUrl;
-  const renderMessages=messages=>{
-    list.innerHTML=(messages||[]).map(m=>'<article class="chat-message '+(m.sender_role==="customer"?"from-customer":"from-admin")+'"><small>'+esc(m.sender_role==="admin"?"MERITS Support":m.sender_name||"You")+' · '+esc(date(m.created_at))+'</small>'+(m.message?'<p>'+esc(m.message)+'</p>':"")+(m.image_path?'<a class="chat-image-link" href="'+esc(imageUrl(m.image_path))+'" target="_blank" rel="noopener"><img src="'+esc(imageUrl(m.image_path))+'" alt="Chat attachment" loading="lazy"></a>':"")+'</article>').join("")||'<p class="chat-empty">No messages yet. Send us a message to get started.</p>';
+  const imageUrl=async path=>{const {data,error}=await supabase.storage.from("shipment-chat").createSignedUrl(path,3600);return error?"":data.signedUrl;};
+  const renderMessages=async messages=>{
+    const html=await Promise.all((messages||[]).map(async m=>{const url=m.image_path?await imageUrl(m.image_path):"";return '<article class="chat-message '+(m.sender_role==="customer"?"from-customer":"from-admin")+'"><small>'+esc(m.sender_role==="admin"?"MERITS Support":m.sender_name||"You")+' · '+esc(date(m.created_at))+'</small>'+(m.message?'<p>'+esc(m.message)+'</p>':"")+(url?'<a class="chat-image-link" href="'+esc(url)+'" target="_blank" rel="noopener"><img src="'+esc(url)+'" alt="Chat attachment" loading="lazy"></a>':"")+'</article>'; }));
+    list.innerHTML=html.join("")||'<p class="chat-empty">No messages yet. Send us a message to get started.</p>';
     list.scrollTop=list.scrollHeight;
   };
   const load=async()=>{
     const {data,error}=await supabase.rpc("customer_chat_read",{p_tracking_id:trackingId,p_token:token});
     if(error){stopPolling();localStorage.removeItem(key);token="";threadId="";panel.hidden=true;showAccess("Your saved chat session has expired. Verify your registered email to continue the same conversation.");return;}
-    renderMessages(data);
+    await renderMessages(data);
   };
   const showAccess=notice=>{
     access.hidden=false;panel.hidden=true;
