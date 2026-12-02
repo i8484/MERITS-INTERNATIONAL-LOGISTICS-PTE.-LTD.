@@ -23,7 +23,8 @@ async function loadAdminMessages(){
  if(!activeChatId)return;
  const {data,error}=await supabase.rpc("admin_chat_read",{p_thread_id:activeChatId});
  if(error){chatMessages.innerHTML='<p class="chat-inbox-empty">'+chatEsc(error.message)+'</p>';return;}
- chatMessages.innerHTML=(data||[]).map(m=>'<article class="chat-message '+(m.sender_role==="admin"?"from-admin":"from-customer")+'"><small>'+chatEsc(m.sender_role==="admin"?"MERITS Support":m.sender_name)+' · '+chatEsc(m.created_at?new Date(m.created_at).toLocaleString():"")+'</small>'+(m.message?'<p>'+chatEsc(m.message)+'</p>':"")+(m.image_path?'<a class="admin-chat-image" href="'+chatEsc(supabase.storage.from("shipment-chat").getPublicUrl(m.image_path).data.publicUrl)+'" target="_blank" rel="noopener"><img src="'+chatEsc(supabase.storage.from("shipment-chat").getPublicUrl(m.image_path).data.publicUrl)+'" alt="Chat attachment"></a>':"")+'</article>').join("")||'<p class="chat-inbox-empty">No messages yet.</p>';
+ const html=await Promise.all((data||[]).map(async m=>{let url="";if(m.image_path){const signed=await supabase.storage.from("shipment-chat").createSignedUrl(m.image_path,3600);url=signed.error?"":signed.data.signedUrl;}return '<article class="chat-message '+(m.sender_role==="admin"?"from-admin":"from-customer")+'"><small>'+chatEsc(m.sender_role==="admin"?"MERITS Support":m.sender_name)+' · '+chatEsc(m.created_at?new Date(m.created_at).toLocaleString():"")+'</small>'+(m.message?'<p>'+chatEsc(m.message)+'</p>':"")+(url?'<a class="admin-chat-image" href="'+chatEsc(url)+'" target="_blank" rel="noopener"><img src="'+chatEsc(url)+'" alt="Chat attachment"></a>':"")+'</article>'; }));
+ chatMessages.innerHTML=html.join("")||'<p class="chat-inbox-empty">No messages yet.</p>';
  chatMessages.scrollTop=chatMessages.scrollHeight;
 }
 chatForm?.addEventListener("submit",async e=>{
