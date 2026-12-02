@@ -1,4 +1,4 @@
-import {drawRouteMap,geocodePlace,reverseGeocode,routeGeometry} from "./route-map.js?v=4";
+import {drawRouteMap,geocodePlace,reverseGeocode,routeGeometry} from "./route-map.js?v=5";
 
 export function initRouteEditor({form,onStatus=()=>{}}){
  const host=document.getElementById("parcel-route-map");
@@ -25,6 +25,15 @@ export function initRouteEditor({form,onStatus=()=>{}}){
       else if(active==="destination"){state.destination=p;destInput.value=label;}
       else state.waypoints.push(p);
       updateList();await redraw();tell("Map point added to the shipment route.","success");
+    }catch(e){tell(e.message,"error");}finally{busy=false;}
+  },onRoutePointChange:async moved=>{
+    if(busy)return;busy=true;tell("Updating route from the moved "+moved.kind+" marker…");
+    try{
+      const label=await reverseGeocode(moved.lat,moved.lng),point={lat:moved.lat,lng:moved.lng,label};
+      if(moved.kind==="origin"){state.origin=point;originInput.value=label;}
+      else if(moved.kind==="destination"){state.destination=point;destInput.value=label;}
+      else state.waypoints[moved.index]=point;
+      await redraw();tell(moved.kind.charAt(0).toUpperCase()+moved.kind.slice(1)+" marker moved. The route line has been recalculated. Save changes to keep it.","success");
     }catch(e){tell(e.message,"error");}finally{busy=false;}
   }});
   updateList();
