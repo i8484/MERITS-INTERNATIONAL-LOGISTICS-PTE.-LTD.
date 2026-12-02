@@ -47,6 +47,15 @@ export function initRouteEditor({form,onStatus=()=>{}}){
   try{const p=await geocodePlace(query);p.label=query;state[which]=p;await redraw();tell(which==="origin"?"Origin pinned on map.":"Destination pinned on map.","success");}
   catch(e){tell(e.message,"error");}
  }
+
+ async function addCheckpointByName(){
+  const input=document.getElementById("route-checkpoint-location"),query=input.value.trim();
+  if(!query){input.focus();tell("Type a checkpoint location first.","error");return;}
+  tell("Searching for checkpoint location…");
+  try{const p=await geocodePlace(query);p.label=query;state.waypoints.push(p);input.value="";await redraw();tell("Checkpoint added: "+query,"success");}
+  catch(e){tell(e.message,"error");}
+ }
+ document.getElementById("route-add-checkpoint-location").addEventListener("click",addCheckpointByName);
  const editButton=document.getElementById("route-edit-mode");
  async function setEditMode(enabled){routeEditEnabled=enabled;editButton.textContent=enabled?"✓ Route editing ON — tap map to place point":"✎ Edit route / move markers";editButton.setAttribute("aria-pressed",String(enabled));editButton.classList.toggle("active",enabled);try{await redraw();tell(enabled?"Touch mode is ON: choose Origin, Destination or Checkpoint, then TAP the map. The map is locked so your finger places the point instead of moving the map.":"Route editing is OFF. The map can be moved normally.","info");}catch(e){tell(e.message,"error");}}
  editButton.addEventListener("click",()=>{setEditMode(!routeEditEnabled);});
