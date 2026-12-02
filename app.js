@@ -2,12 +2,12 @@ import { supabase } from "./supabase-client.js";
 import { drawRouteMap } from "./route-map.js?v=7";
 
 const toggle=document.querySelector(".menu-toggle");
-const nav=document.querySelector(".nav");
+const nav=document.querySelector(".site-nav");
 toggle?.addEventListener("click",()=>{
   const open=nav.classList.toggle("open");
   toggle.setAttribute("aria-expanded",String(open));
 });
-nav?.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>nav.classList.remove("open")));
+nav?.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{nav.classList.remove("open");toggle?.setAttribute("aria-expanded","false");}));
 
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pretty=v=>String(v||"In transit").replace(/[_-]+/g," ").replace(/\b\w/g,c=>c.toUpperCase());
@@ -170,3 +170,13 @@ document.querySelectorAll("[data-local-form]").forEach(form=>form.addEventListen
 const chat=document.getElementById("chat");
 document.getElementById("chat-launcher")?.addEventListener("click",()=>chat.hidden=!chat.hidden);
 document.getElementById("chat-close")?.addEventListener("click",()=>chat.hidden=true);
+
+/* Essential-storage notice: this site does not use advertising or analytics cookies. */
+const cookieNotice=document.getElementById("cookie-notice");
+if(cookieNotice){
+  let seen=false;try{seen=localStorage.getItem("merits-cookie-notice-v1")==="seen";}catch{}
+  cookieNotice.hidden=seen;
+  document.getElementById("cookie-notice-close")?.addEventListener("click",()=>{
+    cookieNotice.hidden=true;try{localStorage.setItem("merits-cookie-notice-v1","seen");}catch{}
+  });
+}
