@@ -46,7 +46,7 @@ async function mountCustomerChat(box, trackingId){
   };
   const showAccess=notice=>{
     access.hidden=false;panel.hidden=true;
-    access.innerHTML='<form class="customer-chat-start"><div class="chat-verify-copy"><h3>Continue your conversation</h3><p>Enter the sender email registered on this shipment. We will remember this device after verification.</p></div>'+(notice?'<p class="chat-feedback">'+esc(notice)+'</p>':"")+'<label>Registered sender or receiver email<input name="email" type="email" maxlength="254" autocomplete="email" placeholder="Registered email address" required></label><button class="primary-btn" type="submit">Verify and open chat</button></form>';
+    access.innerHTML='<form class="customer-chat-start"><div class="chat-verify-copy"><h3>Continue your conversation</h3><p>Enter the sender email registered on this shipment. We will remember this device after verification.</p></div>'+(notice?'<p class="chat-feedback">'+esc(notice)+'</p>':"")+'<label>Registered sender email<input name="email" type="email" maxlength="254" autocomplete="email" placeholder="Registered email address" required></label><button class="primary-btn" type="submit">Verify and open chat</button></form>';
     access.querySelector("form").addEventListener("submit",async e=>{
       e.preventDefault();const f=e.currentTarget,b=f.querySelector("button");b.disabled=true;b.textContent="Verifying…";
       const {data,error}=await supabase.rpc("customer_chat_start",{p_tracking_id:trackingId,p_email:f.email.value.trim(),p_name:"Customer"});
