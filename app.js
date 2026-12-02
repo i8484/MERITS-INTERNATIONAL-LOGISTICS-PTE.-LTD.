@@ -89,7 +89,7 @@ async function lookupShipment(id,box){
   box.innerHTML='<div class="loading-state"><span class="spinner"></span><h2>Finding your shipment</h2><p>Retrieving the latest available tracking information…</p></div>';
   try{
     const safeFields="tracking_id,origin,destination,status,estimated_delivery,delivered_at,public_notes,created_at,updated_at,route_data,sender_name,sender_email,recipient_name,recipient_email,recipient_phone,recipient_address,package_description,package_count,weight_kg,shipping_method,service_level,dispatched_at";
-    const lookup=await supabase.from("public_tracking").select(safeFields).ilike("tracking_id",id).maybeSingle();
+    const lookup=await supabase.from("public_tracking_customer").select(safeFields).ilike("tracking_id",id).maybeSingle();
     let p=lookup.data;
     // Fallback to the same public-safe columns on the published parcel row if the view is stale.
     if(lookup.error||!p){
