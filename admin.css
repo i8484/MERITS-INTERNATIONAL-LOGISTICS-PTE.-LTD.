@@ -69,3 +69,23 @@
 
 /* Dashboard navigation actions */
 .welcome-actions{position:relative;z-index:2;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.welcome-actions .primary-button{margin:0}.welcome-actions .secondary-button{display:inline-flex;align-items:center;justify-content:center;min-height:43px;padding:0 18px;border:1px solid #ffffff80;border-radius:24px;background:#ffffff18;color:#fff;text-decoration:none;font:700 13px 'DM Sans',sans-serif}.welcome-actions .secondary-button:hover{background:#ffffff2b}
+
+
+/* Parcel route map editor */
+.route-editor-panel{overflow:visible}
+.route-editor-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.route-endpoint{display:flex;flex-wrap:wrap;align-content:flex-start;gap:7px;padding:13px;border:1px solid #e4ebf4;border-radius:10px;background:#f8fbff}
+.route-endpoint>label{width:100%;font-size:10px;font-weight:800;color:#52677f}
+.route-tool-button{border:1px solid #d5e2f1;border-radius:7px;background:#fff;color:#1d5da9;padding:9px 10px;font:700 10px "DM Sans",sans-serif;cursor:pointer}
+.route-tool-button:hover{border-color:#1764d8;background:#eef5ff}
+.route-map-shell{overflow:hidden;border:1px solid #dce6f1;border-radius:12px;background:#edf3fa}
+.parcel-route-map{height:390px;width:100%;z-index:1}
+.route-map-caption{display:flex;justify-content:space-between;gap:12px;padding:10px 13px;color:#61758d;font-size:10px;font-weight:700;background:#fff}
+.route-waypoints{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+.route-waypoints li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border:1px solid #e7edf4;border-radius:8px;background:#fff;color:#50657d;font-size:11px}
+.route-waypoints li button{border:0;background:#fff0f0;color:#b13c45;border-radius:6px;font-size:17px;line-height:1;padding:3px 8px;cursor:pointer}
+.route-waypoints .route-empty{color:#8b9aab;background:#fafcff}
+.route-editor-status{margin:12px 0 0;padding:11px 13px;border-radius:8px;background:#eef5ff;color:#355d88;font-size:11px;line-height:1.5}
+.route-editor-status.success{background:#eaf8f1;color:#18794e}.route-editor-status.error{background:#fff0f0;color:#a63e43}
+.route-map-disclaimer{font-size:10px;color:#8795a6;line-height:1.5;margin:9px 0 0}
+@media(max-width:700px){.route-editor-controls{grid-template-columns:1fr}.parcel-route-map{height:300px}.route-map-caption{font-size:9px}}
