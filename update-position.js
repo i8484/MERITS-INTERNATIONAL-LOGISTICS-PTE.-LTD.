@@ -6,7 +6,7 @@ const status=document.getElementById("position-status");
 const label=document.getElementById("position-label");
 const save=document.getElementById("save-position");
 const useLocation=document.getElementById("use-my-location");
-let parcels=[],current=null,map=null,dirty=false,busy=false;
+let parcels=[],current=null,map=null,dirty=false,busy=false,moveMode=false;
 const tell=(message,kind="info")=>{status.textContent=message;status.className="route-editor-status "+kind;};
 const valid=p=>p&&Number.isFinite(Number(p.lat))&&Number.isFinite(Number(p.lng));
 function updateLabel(){label.textContent=current?.current_position?.label?"Current position: "+current.current_position.label:"Current position: not set";}
@@ -15,17 +15,20 @@ async function draw(){
  if(!current)return;
  const route=current.route_data||{};
  map=await drawRouteMap(host,{...route,current_position:route.current_position||null},{interactive:true,
-  onMapClick:async point=>{if(busy)return;busy=true;try{const name=await reverseGeocode(point.lat,point.lng);setPosition({...point,label:name});}catch(e){tell(e.message,"error");}finally{busy=false;}},
-  onCurrentPositionChange:point=>setPosition({...point,label:"Manually moved ship marker"})
+  onMapClick:moveMode?async point=>{if(busy)return;busy=true;try{const name=await reverseGeocode(point.lat,point.lng);setPosition({...point,label:name});}catch(e){tell(e.message,"error");}finally{busy=false;}},
+  }:null,
+  onCurrentPositionChange:moveMode?point=>setPosition({...point,label:"Manually moved ship marker"}):null
  });
  setTimeout(()=>map?.invalidateSize(),150);
 }
+function setMoveMode(enabled){moveMode=enabled;const b=document.getElementById("position-move-mode");b.textContent=enabled?"✓ Move mode ON — drag / click map":"✎ Enable move mode";b.classList.toggle("active",enabled);draw().catch(e=>tell(e.message,"error"));tell(enabled?"Move mode is ON. Drag the ship marker or click the map to place it.":"Move mode is OFF. The map will not change when touched.","info");}
+document.getElementById("position-move-mode").addEventListener("click",()=>setMoveMode(!moveMode));
 function setPosition(point){current.route_data={...(current.route_data||{}),current_position:point,updated_at:new Date().toISOString()};dirty=true;save.disabled=false;updateLabel();draw().catch(e=>tell(e.message,"error"));tell("Position changed. Save to publish this location to customer tracking.","success");}
 async function loadSelected(){
  const id=select.value;current=parcels.find(p=>p.id===id)||null;dirty=false;save.disabled=!current;
  if(!current){if(map){map.remove();map=null;}host.innerHTML="";label.textContent="Choose a parcel to view its route";return;}
  if(!current.route_data?.origin||!current.route_data?.destination){tell("This parcel has no saved route yet. Add its route in Edit Parcel before updating its map position.","error");}
- else tell("Click anywhere on the map to place the ship marker, or drag the existing marker.","info");
+ else tell("Enable Move mode before dragging the ship marker or clicking the map.","info");
  updateLabel();await draw();
 }
 async function start(){
