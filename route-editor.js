@@ -36,6 +36,7 @@ export function initRouteEditor({form,onStatus=()=>{}}){
       await redraw();tell(moved.kind.charAt(0).toUpperCase()+moved.kind.slice(1)+" marker moved. The route line has been recalculated. Save changes to keep it.","success");
     }catch(e){tell(e.message,"error");}finally{busy=false;}
   }:null});
+  if(routeEditEnabled&&map?.dragging)map.dragging.disable();
   updateList();
   document.getElementById("route-distance").textContent=state.distance_m?((state.distance_m/1000).toFixed(0)+" km route estimate"):"Route overview — add both endpoints";
  }
@@ -47,11 +48,11 @@ export function initRouteEditor({form,onStatus=()=>{}}){
   catch(e){tell(e.message,"error");}
  }
  const editButton=document.getElementById("route-edit-mode");
- function setEditMode(enabled){routeEditEnabled=enabled;editButton.textContent=enabled?"✓ Route editing ON — click map to add bends":"✎ Edit route / move markers";editButton.classList.toggle("active",enabled);redraw().catch(e=>tell(e.message,"error"));tell(enabled?"Route editing is ON. Drag the origin, destination or checkpoints. Click the map to add a bend-point.":"Route editing is OFF. Map clicks will not change the route.","info");}
- editButton.addEventListener("click",()=>setEditMode(!routeEditEnabled));
- document.getElementById("route-set-origin").addEventListener("click",()=>{active="origin";setEditMode(true);tell("Route editing is ON. Click the map to place the origin, or drag its marker.");});
- document.getElementById("route-set-destination").addEventListener("click",()=>{active="destination";setEditMode(true);tell("Route editing is ON. Click the map to place the destination, or drag its marker.");});
- document.getElementById("route-add-stop").addEventListener("click",()=>{active="waypoint";setEditMode(true);tell("Route editing is ON. Click anywhere on the map to add a bend-point.");});
+ async function setEditMode(enabled){routeEditEnabled=enabled;editButton.textContent=enabled?"✓ Route editing ON — tap map to place point":"✎ Edit route / move markers";editButton.setAttribute("aria-pressed",String(enabled));editButton.classList.toggle("active",enabled);try{await redraw();tell(enabled?"Touch mode is ON: choose Origin, Destination or Checkpoint, then TAP the map. The map is locked so your finger places the point instead of moving the map.":"Route editing is OFF. The map can be moved normally.","info");}catch(e){tell(e.message,"error");}}
+ editButton.addEventListener("click",()=>{setEditMode(!routeEditEnabled);});
+ document.getElementById("route-set-origin").addEventListener("click",async()=>{active="origin";await setEditMode(true);tell("Origin selected. Now TAP the map where the origin should be.");});
+ document.getElementById("route-set-destination").addEventListener("click",async()=>{active="destination";await setEditMode(true);tell("Destination selected. Now TAP the map where the destination should be.");});
+ document.getElementById("route-add-stop").addEventListener("click",async()=>{active="waypoint";await setEditMode(true);tell("Checkpoint selected. Now TAP the map wherever the route should bend.");});
  document.getElementById("route-find-origin").addEventListener("click",()=>locate("origin"));
  document.getElementById("route-find-destination").addEventListener("click",()=>locate("destination"));
  waypointList.addEventListener("click",async e=>{const b=e.target.closest("[data-remove-waypoint]");if(!b)return;state.waypoints.splice(Number(b.dataset.removeWaypoint),1);await redraw();tell("Checkpoint removed.","success");});
