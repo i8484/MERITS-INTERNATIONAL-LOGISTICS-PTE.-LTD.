@@ -1,5 +1,5 @@
 import { supabase, requireAdmin } from "./supabase-client.js";
-import { initRouteEditor } from "./route-editor.js";
+import { initRouteEditor } from "./route-editor.js?v=2";
 
 const form = document.getElementById("parcel-form");
 const feedback = document.getElementById("parcel-feedback");
