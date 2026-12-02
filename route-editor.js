@@ -61,7 +61,6 @@ export function initRouteEditor({form,onStatus=()=>{}}){
  editButton.addEventListener("click",()=>{setEditMode(!routeEditEnabled);});
  document.getElementById("route-set-origin").addEventListener("click",async()=>{active="origin";await setEditMode(true);tell("Origin selected. Now TAP the map where the origin should be.");});
  document.getElementById("route-set-destination").addEventListener("click",async()=>{active="destination";await setEditMode(true);tell("Destination selected. Now TAP the map where the destination should be.");});
- document.getElementById("route-add-stop").addEventListener("click",async()=>{active="waypoint";await setEditMode(true);tell("Checkpoint selected. Now TAP the map wherever the route should bend.");});
  document.getElementById("route-find-origin").addEventListener("click",()=>locate("origin"));
  document.getElementById("route-find-destination").addEventListener("click",()=>locate("destination"));
  waypointList.addEventListener("click",async e=>{const b=e.target.closest("[data-remove-waypoint]");if(!b)return;state.waypoints.splice(Number(b.dataset.removeWaypoint),1);await redraw();tell("Checkpoint removed.","success");});
