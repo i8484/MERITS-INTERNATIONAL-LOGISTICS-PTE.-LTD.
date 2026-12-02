@@ -1,6 +1,14 @@
 const LEAFLET_CSS="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
 const LEAFLET_JS="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
-let leafletPromise;
+let leafletPromise,geomanPromise;
+async function loadGeoman(){
+ if(window.L?.PM)return window.L;
+ if(!geomanPromise)geomanPromise=new Promise((resolve,reject)=>{
+  if(!document.querySelector("link[data-geoman]")){const link=document.createElement("link");link.rel="stylesheet";link.href="https://unpkg.com/@geoman-io/leaflet-geoman-free@latest/dist/leaflet-geoman.css";link.dataset.geoman="1";document.head.append(link);}
+  const script=document.createElement("script");script.src="https://unpkg.com/@geoman-io/leaflet-geoman-free@latest/dist/leaflet-geoman.min.js";script.async=true;script.onload=()=>window.L?.PM?resolve(window.L):reject(new Error("Route editing tools did not initialize."));script.onerror=()=>reject(new Error("The route editing tools could not load. Check your internet connection and refresh."));document.head.append(script);
+ });
+ return geomanPromise;
+}
 export function loadLeaflet(){
  if(window.L)return Promise.resolve(window.L);
  if(!leafletPromise)leafletPromise=new Promise((resolve,reject)=>{
@@ -29,8 +37,8 @@ export async function routeGeometry(points,mode){
  }
  return {coordinates:points.map(p=>[p.lat,p.lng]),distance_m:null,duration_s:null,source:"route overview"};
 }
-export async function drawRouteMap(container,data,{interactive=false,onMapClick=null,onCurrentPositionChange=null,onRoutePointChange=null}={}){
- const L=await loadLeaflet(),map=L.map(container,{scrollWheelZoom:interactive}).setView([20,0],2);
+export async function drawRouteMap(container,data,{interactive=false,onMapClick=null,onCurrentPositionChange=null,onRoutePointChange=null,editableGeometry=false,onGeometryChange=null}={}){
+ const L=await loadLeaflet();if(editableGeometry)await loadGeoman();const map=L.map(container,{scrollWheelZoom:interactive}).setView([20,0],2);
  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
  const routeMarkers=[];
  if(data?.origin&&Number.isFinite(Number(data.origin.lat))&&Number.isFinite(Number(data.origin.lng)))routeMarkers.push({point:data.origin,kind:"origin",index:0});
@@ -44,7 +52,14 @@ export async function drawRouteMap(container,data,{interactive=false,onMapClick=
    if(interactive&&onRoutePointChange)marker.on("dragend",()=>{const pos=marker.getLatLng();onRoutePointChange({kind,index,lat:pos.lat,lng:pos.lng});});
   });
   const line=(data?.geometry?.length?data.geometry:all.map(p=>[p.lat,p.lng]));
-  if(line.length>1)L.polyline(line,{color:"#1764d8",weight:5,opacity:.88,dashArray:data?.geometry?.length?null:"9 8"}).addTo(map);
+  if(line.length>1){
+   const routeLine=L.polyline(line,{color:"#1764d8",weight:5,opacity:.92,dashArray:data?.geometry?.length?null:"9 8"}).addTo(map);
+   if(editableGeometry&&routeLine.pm){
+    routeLine.pm.enable({allowSelfIntersection:true,limitMarkersToCount:500});
+    const publishGeometry=()=>{const latlngs=routeLine.getLatLngs();const flat=Array.isArray(latlngs[0])?latlngs.flat(Infinity):latlngs;onGeometryChange?.(flat.map(p=>[p.lat,p.lng]));};
+    routeLine.on("pm:edit",publishGeometry);routeLine.on("pm:change",publishGeometry);
+   }
+  }
   const bounds=all.map(p=>[p.lat,p.lng]);
   if(data?.current_position&&Number.isFinite(Number(data.current_position.lat))&&Number.isFinite(Number(data.current_position.lng)))bounds.push([data.current_position.lat,data.current_position.lng]);
   map.fitBounds(L.latLngBounds(bounds),{padding:[35,35],maxZoom:7});
