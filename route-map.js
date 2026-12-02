@@ -10,8 +10,7 @@ export function loadLeaflet(){
  return leafletPromise;
 }
 export async function geocodePlace(query){
- const url="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q="+encodeURIComponent(query);
- const response=await fetch(url,{headers:{Accept:"application/json"}});
+ const response=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q="+encodeURIComponent(query),{headers:{Accept:"application/json"}});
  if(!response.ok)throw new Error("Location search is temporarily unavailable.");
  const rows=await response.json();if(!rows.length)throw new Error("No matching location found. Try adding a city and country.");
  return {label:rows[0].display_name,lat:Number(rows[0].lat),lng:Number(rows[0].lon)};
@@ -30,18 +29,23 @@ export async function routeGeometry(points,mode){
  }
  return {coordinates:points.map(p=>[p.lat,p.lng]),distance_m:null,duration_s:null,source:"route overview"};
 }
-export async function drawRouteMap(container,data,{interactive=false,onMapClick=null}={}){
- const L=await loadLeaflet();
- const map=L.map(container,{scrollWheelZoom:interactive}).setView([20,0],2);
+export async function drawRouteMap(container,data,{interactive=false,onMapClick=null,onCurrentPositionChange=null}={}){
+ const L=await loadLeaflet(),map=L.map(container,{scrollWheelZoom:interactive}).setView([20,0],2);
  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
- const points=[data?.origin,data?.destination].filter(Boolean);
  const all=[data?.origin,...(data?.waypoints||[]),data?.destination].filter(p=>Number.isFinite(Number(p?.lat))&&Number.isFinite(Number(p?.lng)));
  if(all.length){
   all.forEach((p,i)=>L.marker([p.lat,p.lng]).addTo(map).bindPopup((i===0?"Origin":i===all.length-1?"Destination":"Checkpoint")+": "+String(p.label||"Route point")));
   const line=(data?.geometry?.length?data.geometry:all.map(p=>[p.lat,p.lng]));
   if(line.length>1)L.polyline(line,{color:"#1764d8",weight:5,opacity:.88,dashArray:data?.geometry?.length?null:"9 8"}).addTo(map);
-  map.fitBounds(L.latLngBounds(all.map(p=>[p.lat,p.lng])),{padding:[35,35],maxZoom:7});
- }else map.setView([20,0],2);
+  const bounds=all.map(p=>[p.lat,p.lng]);
+  if(data?.current_position&&Number.isFinite(Number(data.current_position.lat))&&Number.isFinite(Number(data.current_position.lng)))bounds.push([data.current_position.lat,data.current_position.lng]);
+  map.fitBounds(L.latLngBounds(bounds),{padding:[35,35],maxZoom:7});
+ }
+ if(data?.current_position&&Number.isFinite(Number(data.current_position.lat))&&Number.isFinite(Number(data.current_position.lng))){
+  const cp=data.current_position;
+  const marker=L.marker([cp.lat,cp.lng],{draggable:interactive,autoPan:interactive,zIndexOffset:1000}).addTo(map).bindPopup("<b>Current parcel position</b><br>"+String(cp.label||"Position set by MERITS"));
+  if(interactive)marker.on("dragend",()=>{const p=marker.getLatLng();onCurrentPositionChange?.({lat:p.lat,lng:p.lng});});
+ }
  if(interactive&&onMapClick)map.on("click",e=>onMapClick({lat:e.latlng.lat,lng:e.latlng.lng}));
  setTimeout(()=>map.invalidateSize(),180);
  return map;
