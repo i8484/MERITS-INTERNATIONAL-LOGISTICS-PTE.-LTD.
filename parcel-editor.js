@@ -15,7 +15,8 @@ const fields = [
 ];
 let admin = null;
 let parcel = null;
-let busy = false;\nlet routeEditor = null;
+let busy = false;
+let routeEditor = null;
 
 function show(message, kind = "info") {
   feedback.textContent = message;
@@ -75,7 +76,8 @@ function setSavedState(data) {
     const control = field(name);
     if (control && data[name] !== null && data[name] !== undefined) control.value = data[name];
   });
-  field("is_published").checked = Boolean(data.is_published);\n  routeEditor?.set(data.route_data);
+  field("is_published").checked = Boolean(data.is_published);
+  routeEditor?.set(data.route_data);
   saveButton.textContent = "Save changes";
   loadEvents();
 }
@@ -90,7 +92,8 @@ function makePayload() {
   }
   if (payload.package_count === null) payload.package_count = 1;
   if (payload.status === null) payload.status = "draft";
-  payload.is_published = field("is_published").checked;\n  payload.route_data = routeEditor?.get() || null;
+  payload.is_published = field("is_published").checked;
+  payload.route_data = routeEditor?.get() || null;
   return payload;
 }
 async function loadEvents() {
