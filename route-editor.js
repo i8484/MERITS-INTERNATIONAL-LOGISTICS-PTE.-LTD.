@@ -4,7 +4,7 @@ export function initRouteEditor({form,onStatus=()=>{}}){
  const host=document.getElementById("parcel-route-map");
  const originInput=form.elements.namedItem("origin"),destInput=form.elements.namedItem("destination"),modeInput=form.elements.namedItem("shipping_method");
  const state={origin:null,destination:null,waypoints:[],geometry:[],distance_m:null,duration_s:null,source:"",current_position:null};
- let map=null,active="origin",busy=false;
+ let map=null,active="waypoint",busy=false,routeEditEnabled=false;
  const status=document.getElementById("route-editor-status"),waypointList=document.getElementById("route-waypoints");
  const tell=(msg,kind="info")=>{status.textContent=msg;status.className="route-editor-status "+kind;onStatus(msg,kind);};
  const valid=p=>p&&Number.isFinite(Number(p.lat))&&Number.isFinite(Number(p.lng));
@@ -17,7 +17,7 @@ export function initRouteEditor({form,onStatus=()=>{}}){
   else{state.geometry=[];state.distance_m=null;state.duration_s=null;state.source="";}
   if(map){map.remove();map=null;}
   host.innerHTML="";
-  map=await drawRouteMap(host,serial(),{interactive:true,onMapClick:async point=>{
+  map=await drawRouteMap(host,serial(),{interactive:true,onMapClick:routeEditEnabled?async point=>{
     if(busy)return;busy=true;tell("Finding the selected map location…");
     try{
       const label=await reverseGeocode(point.lat,point.lng),p={...point,label};
@@ -26,7 +26,7 @@ export function initRouteEditor({form,onStatus=()=>{}}){
       else state.waypoints.push(p);
       updateList();await redraw();tell("Map point added to the shipment route.","success");
     }catch(e){tell(e.message,"error");}finally{busy=false;}
-  },onRoutePointChange:async moved=>{
+  }:null,onRoutePointChange:routeEditEnabled?async moved=>{
     if(busy)return;busy=true;tell("Updating route from the moved "+moved.kind+" marker…");
     try{
       const label=await reverseGeocode(moved.lat,moved.lng),point={lat:moved.lat,lng:moved.lng,label};
@@ -35,7 +35,7 @@ export function initRouteEditor({form,onStatus=()=>{}}){
       else state.waypoints[moved.index]=point;
       await redraw();tell(moved.kind.charAt(0).toUpperCase()+moved.kind.slice(1)+" marker moved. The route line has been recalculated. Save changes to keep it.","success");
     }catch(e){tell(e.message,"error");}finally{busy=false;}
-  }});
+  }:null});
   updateList();
   document.getElementById("route-distance").textContent=state.distance_m?((state.distance_m/1000).toFixed(0)+" km route estimate"):"Route overview — add both endpoints";
  }
@@ -46,9 +46,12 @@ export function initRouteEditor({form,onStatus=()=>{}}){
   try{const p=await geocodePlace(query);p.label=query;state[which]=p;await redraw();tell(which==="origin"?"Origin pinned on map.":"Destination pinned on map.","success");}
   catch(e){tell(e.message,"error");}
  }
- document.getElementById("route-set-origin").addEventListener("click",()=>{active="origin";tell("Tap the map to place the origin pin.");});
- document.getElementById("route-set-destination").addEventListener("click",()=>{active="destination";tell("Tap the map to place the destination pin.");});
- document.getElementById("route-add-stop").addEventListener("click",()=>{active="waypoint";tell("Tap the map to add a route checkpoint.");});
+ const editButton=document.getElementById("route-edit-mode");
+ function setEditMode(enabled){routeEditEnabled=enabled;editButton.textContent=enabled?"✓ Route editing ON — click map to add bends":"✎ Edit route / move markers";editButton.classList.toggle("active",enabled);redraw().catch(e=>tell(e.message,"error"));tell(enabled?"Route editing is ON. Drag the origin, destination or checkpoints. Click the map to add a bend-point.":"Route editing is OFF. Map clicks will not change the route.","info");}
+ editButton.addEventListener("click",()=>setEditMode(!routeEditEnabled));
+ document.getElementById("route-set-origin").addEventListener("click",()=>{active="origin";setEditMode(true);tell("Route editing is ON. Click the map to place the origin, or drag its marker.");});
+ document.getElementById("route-set-destination").addEventListener("click",()=>{active="destination";setEditMode(true);tell("Route editing is ON. Click the map to place the destination, or drag its marker.");});
+ document.getElementById("route-add-stop").addEventListener("click",()=>{active="waypoint";setEditMode(true);tell("Route editing is ON. Click anywhere on the map to add a bend-point.");});
  document.getElementById("route-find-origin").addEventListener("click",()=>locate("origin"));
  document.getElementById("route-find-destination").addEventListener("click",()=>locate("destination"));
  waypointList.addEventListener("click",async e=>{const b=e.target.closest("[data-remove-waypoint]");if(!b)return;state.waypoints.splice(Number(b.dataset.removeWaypoint),1);await redraw();tell("Checkpoint removed.","success");});
