@@ -8,8 +8,8 @@ const params = new URLSearchParams(location.search);
 const parcelId = params.get("id");
 const numericFields = new Set(["package_count","weight_kg","length_cm","width_cm","height_cm","declared_value"]);
 const fields = [
-  "sender_name","sender_email","sender_phone","recipient_name","recipient_email","recipient_phone",
-  "origin","destination","shipping_method","estimated_delivery","package_description","package_type",
+  "sender_name","sender_email","sender_phone","sender_address","recipient_name","recipient_email","recipient_phone","recipient_address",
+  "origin","destination","shipping_method","service_level","estimated_delivery","dispatched_at","package_description","package_type",
   "package_count","weight_kg","length_cm","width_cm","height_cm","declared_value",
   "handling_instructions","status","public_notes"
 ];
@@ -74,7 +74,7 @@ function setSavedState(data) {
   document.getElementById("event-panel").hidden = false;
   fields.forEach(name => {
     const control = field(name);
-    if (control && data[name] !== null && data[name] !== undefined) control.value = data[name];
+    if (control && data[name] !== null && data[name] !== undefined) control.value = name === "dispatched_at" ? String(data[name]).slice(0,10) : data[name];
   });
   field("is_published").checked = Boolean(data.is_published);
   routeEditor?.set(data.route_data);
