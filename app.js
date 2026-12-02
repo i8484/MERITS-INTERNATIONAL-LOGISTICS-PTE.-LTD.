@@ -17,11 +17,18 @@ async function lookupShipment(id,box){
   box.className="tracking-result";
   box.innerHTML='<div class="loading-state"><span class="spinner"></span><h2>Finding your shipment</h2><p>Retrieving the latest available tracking information…</p></div>';
   try{
-    const {data:p,error}=await supabase.from("public_tracking").select("tracking_id,origin,destination,status,estimated_delivery,delivered_at,public_notes,updated_at,route_data").ilike("tracking_id",id).maybeSingle();
-    if(error)throw error;
+    const safeFields="tracking_id,origin,destination,status,estimated_delivery,delivered_at,public_notes,updated_at,route_data";
+    const lookup=await supabase.from("public_tracking").select(safeFields).ilike("tracking_id",id).maybeSingle();
+    let p=lookup.data;
+    // Fallback to the same public-safe columns on the published parcel row if the view is stale.
+    if(lookup.error||!p){
+      const fallback=await supabase.from("parcels").select(safeFields).eq("is_published",true).ilike("tracking_id",id).maybeSingle();
+      if(fallback.error)throw new Error("Tracking lookup failed: "+(lookup.error?.message||fallback.error.message));
+      p=fallback.data;
+    }
     if(!p){box.className="tracking-result";box.innerHTML='<div class="notice-state"><span class="notice-symbol">?</span><h2>Shipment not found</h2><p>Check the tracking reference and try again. Make sure there are no extra spaces.</p></div>';return;}
-    const {data:events,error:eventError}=await supabase.from("public_tracking_events").select("status,location,description,event_time").eq("tracking_id",id).order("event_time",{ascending:false});
-    if(eventError)throw eventError;
+    const {data:events,error:eventError}=await supabase.from("public_tracking_events").select("status,location,description,event_time").eq("tracking_id",p.tracking_id).order("event_time",{ascending:false});
+    if(eventError)console.warn("Tracking history unavailable:",eventError);
     const status=pretty(p.status),delivered=String(p.status||"").toLowerCase()==="delivered"||Boolean(p.delivered_at);
     const history=(events||[]).map((e,i)=>`<li class="tracking-step ${i===0?"is-latest":""}"><span class="timeline-marker"></span><div class="timeline-copy"><div class="timeline-heading"><strong>${esc(pretty(e.status))}</strong><time>${esc(date(e.event_time))}</time></div>${e.location?`<p class="timeline-location">⌖ ${esc(e.location)}</p>`:""}${e.description?`<p>${esc(e.description)}</p>`:""}</div></li>`).join("")||`<li class="tracking-step is-latest"><span class="timeline-marker"></span><div class="timeline-copy"><strong>${esc(status)}</strong><p>No public scan updates have been added yet.</p></div></li>`;
     box.className="tracking-result";
