@@ -1,5 +1,5 @@
 import {supabase,requireAdmin,escapeHtml} from "./supabase-client.js";
-import {drawRouteMap,reverseGeocode} from "./route-map.js?v=4";
+import {drawRouteMap,reverseGeocode} from "./route-map.js?v=5";
 const select=document.getElementById("position-parcel");
 const host=document.getElementById("position-map");
 const status=document.getElementById("position-status");
