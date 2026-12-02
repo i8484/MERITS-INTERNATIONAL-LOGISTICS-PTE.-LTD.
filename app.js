@@ -29,7 +29,7 @@ async function lookupShipment(id,box){
     if(!p){box.className="tracking-result";box.innerHTML='<div class="notice-state"><span class="notice-symbol">?</span><h2>Shipment not found</h2><p>Check the tracking reference and try again. Make sure there are no extra spaces.</p></div>';return;}
     const {data:events,error:eventError}=await supabase.from("public_tracking_events").select("status,location,description,event_time,movement_tag,image_urls").eq("tracking_id",p.tracking_id).order("event_time",{ascending:false});
     if(eventError)console.warn("Tracking history unavailable:",eventError);
-    const latestLocation=(events||[]).find(e=>e.location)?.location||p.route_data?.current_position?.label||"";
+    const latestLocation=p.route_data?.current_position?.label||(events||[]).find(e=>e.location)?.location||"";
     const detail=(label,value)=>value?`<div class="tracking-detail"><small>${esc(label)}</small><strong>${esc(value)}</strong></div>`:"";
     const contact=value=>value?`<a href="tel:${esc(value)}">${esc(value)}</a>`:"";
     const status=pretty(p.status),delivered=String(p.status||"").toLowerCase()==="delivered"||Boolean(p.delivered_at);
