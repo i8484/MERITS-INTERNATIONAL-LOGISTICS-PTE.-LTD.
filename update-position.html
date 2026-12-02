@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#082b52"><title>Update Parcel Position | MERITS Admin</title>
+<link rel="stylesheet" href="./admin.css?v=6">
+</head>
+<body>
+<div class="app-shell">
+<aside class="sidebar"><a class="brand" href="./admin.html"><span class="brand-name">MERITS<small>INTERNATIONAL LOGISTICS</small></span></a><div class="side-rule"></div>
+<nav class="side-nav" aria-label="Admin navigation">
+<a class="nav-item" href="./admin.html">⌂ &nbsp;Dashboard</a>
+<a class="nav-item" href="./shipments.html">⬡ &nbsp;Shipments</a>
+<a class="nav-item" href="./create-shipment.html">＋ &nbsp;Create Shipment</a>
+<a class="nav-item selected" href="./update-position.html">⌖ &nbsp;Update Parcel Position</a>
+</nav><div class="sidebar-bottom"><strong>Global Logistics.<br>Made Simple.</strong></div></aside>
+<main class="main-area"><header class="topbar"><a class="admin-menu" href="./shipments.html">← All shipments</a><div class="top-actions"><span class="admin-menu" data-admin-email>Admin</span><button class="admin-menu" data-sign-out type="button">Sign out</button></div></header>
+<div class="content create-content"><div class="page-intro"><div><div class="breadcrumb"><a href="./admin.html">Dashboard</a> / <a href="./shipments.html">Shipments</a> / <b>Update position</b></div><h1>Update parcel position</h1><p>Move the ship marker to the parcel’s latest verified position. It can be anywhere on or off the planned route.</p></div></div>
+<section class="form-panel position-panel"><div class="form-fields"><label class="full-field">Select parcel / tracking ID<select id="position-parcel" required><option value="">Loading parcels…</option></select></label></div>
+<div class="position-actions"><button class="route-tool-button" id="use-my-location" type="button">◎ Use my current location</button><button class="route-tool-button" id="clear-position" type="button">Clear saved position</button></div>
+<div class="route-map-shell"><div id="position-map" class="parcel-route-map" role="application" aria-label="Parcel position map"></div><div class="route-map-caption"><span id="position-label">Choose a parcel to view its route</span><span>OpenStreetMap</span></div></div>
+<p class="route-editor-status" id="position-status" aria-live="polite">Select a parcel, then click anywhere on the map or drag the ship marker to its current position.</p>
+<p class="route-map-disclaimer">Manual operations update only. This is not live GPS tracking. The customer tracking page displays the last position you save here.</p>
+<div class="form-actions"><a class="secondary-button" href="./shipments.html">Cancel</a><button class="save-button" id="save-position" type="button" disabled>Save parcel position</button></div>
+</section><footer class="page-footer">MERITS INTERNATIONAL LOGISTICS PTE. LTD. <span>Secure admin workspace</span></footer></div></main></div>
+<script>window.addEventListener("error",function(e){var s=document.getElementById("position-status");if(s){s.textContent="Page script error: "+(e.message||"JavaScript failed to load");s.className="route-editor-status error";}});</script>
+<script type="module" src="./update-position.js?v=1"></script></body></html>
