@@ -18,16 +18,17 @@ async function draw(){
   onMapClick:moveMode?async point=>{if(busy)return;busy=true;try{const name=await reverseGeocode(point.lat,point.lng);setPosition({...point,label:name});}catch(e){tell(e.message,"error");}finally{busy=false;}}:null,
   onCurrentPositionChange:moveMode?point=>setPosition({...point,label:"Manually moved ship marker"}):null
  });
+ if(moveMode&&map?.dragging)map.dragging.disable();
  setTimeout(()=>map?.invalidateSize(),150);
 }
-function setMoveMode(enabled){moveMode=enabled;const b=document.getElementById("position-move-mode");b.textContent=enabled?"✓ Move mode ON — drag / click map":"✎ Enable move mode";b.classList.toggle("active",enabled);draw().catch(e=>tell(e.message,"error"));tell(enabled?"Move mode is ON. Drag the ship marker or click the map to place it.":"Move mode is OFF. The map will not change when touched.","info");}
+function setMoveMode(enabled){moveMode=enabled;const b=document.getElementById("position-move-mode");b.textContent=enabled?"✓ Move mode ON — TAP map to move pin":"✎ Enable move mode";b.classList.toggle("active",enabled);draw().catch(e=>tell(e.message,"error"));tell(enabled?"Touch mode is ON. TAP the map where the parcel is now; the map is locked so your finger places the pin instead of panning the map.":"Move mode is OFF. The map can be moved normally.","info");}
 document.getElementById("position-move-mode").addEventListener("click",()=>setMoveMode(!moveMode));
 function setPosition(point){current.route_data={...(current.route_data||{}),current_position:point,updated_at:new Date().toISOString()};dirty=true;save.disabled=false;updateLabel();draw().catch(e=>tell(e.message,"error"));tell("Position changed. Save to publish this location to customer tracking.","success");}
 async function loadSelected(){
  const id=select.value;current=parcels.find(p=>p.id===id)||null;dirty=false;save.disabled=!current;
  if(!current){if(map){map.remove();map=null;}host.innerHTML="";label.textContent="Choose a parcel to view its route";return;}
  if(!current.route_data?.origin||!current.route_data?.destination){tell("This parcel has no saved route yet. Add its route in Edit Parcel before updating its map position.","error");}
- else tell("Enable Move mode before dragging the ship marker or clicking the map.","info");
+ else tell("Enable Move mode, then TAP the map to place the parcel position.","info");
  updateLabel();await draw();
 }
 async function start(){
