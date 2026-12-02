@@ -249,3 +249,38 @@ body{background:#f5f8fc;color:var(--brand-text);font-family:"DM Sans",Arial,sans
 .customer-chat-send .primary-btn{white-space:nowrap}
 .chat-empty{font-size:11px;color:#8190a4;padding:10px}
 @media(max-width:600px){.tracking-chat{padding:15px}.customer-chat-start{grid-template-columns:1fr}.customer-chat-send{flex-direction:column}.customer-chat-send .primary-btn{width:100%}.tracking-chat-head{flex-direction:column}}
+
+/* Customer chat: separate, persistent, mobile-first conversation */
+.tracking-chat-invite{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:22px 0 12px;padding:20px;border:1px solid #dce8f6;border-radius:14px;background:#f6f9fe}
+.tracking-chat-invite h3{font:800 18px Manrope,Arial;margin:5px 0;color:#102b50}.tracking-chat-invite p{font-size:12px;line-height:1.55;color:#60738e;margin:0}
+.tracking-chat-invite .primary-btn{flex:0 0 auto;min-height:46px}
+.customer-chat-overlay{position:fixed;inset:0;z-index:1000;background:#071a31a8;display:flex;align-items:flex-end;justify-content:flex-end}
+.customer-chat-dialog{width:min(520px,100%);height:min(760px,calc(100dvh - 36px));margin:18px;border-radius:18px;background:#fff;box-shadow:0 20px 70px #061a3550;display:flex;flex-direction:column;overflow:hidden}
+.customer-chat-dialog-head{display:flex;align-items:center;gap:12px;padding:15px 17px;background:#0d2b50;color:#fff;flex:0 0 auto}
+.customer-chat-dialog-head>div{display:grid;gap:3px;flex:1}.customer-chat-dialog-head strong{font:800 15px Manrope,Arial}.customer-chat-dialog-head small{font-size:10px;color:#c9d9eb}
+.customer-chat-back{width:38px;height:38px;border:0;border-radius:50%;background:#ffffff1b;color:#fff;font-size:24px;cursor:pointer}
+.customer-chat-dialog .chat-secure-mark{font-size:10px;color:#d9ebff}
+.customer-chat-access{padding:22px;overflow:auto}.customer-chat-start{display:grid;gap:15px}.chat-verify-copy h3{font:800 19px Manrope,Arial;margin:0 0 6px}.chat-verify-copy p,.customer-chat-start label{font-size:12px;line-height:1.5;color:#60738e}
+.customer-chat-start label{display:grid;gap:6px;font-weight:700}.customer-chat-start input{width:100%;min-height:44px;border:1px solid #dce5f0;border-radius:9px;padding:10px;font:14px "DM Sans",Arial}
+.customer-chat-panel{min-height:0;flex:1;display:flex;flex-direction:column}.customer-chat-messages{min-height:0;flex:1;overflow:auto;padding:15px;background:#f5f8fc}
+.customer-chat-messages .chat-message{max-width:86%;padding:10px 12px;margin:0 0 12px;border:1px solid #e2eaf4;border-radius:13px;background:#fff;overflow-wrap:anywhere}
+.customer-chat-messages .chat-message.from-admin{margin-left:auto;background:#eaf3ff;border-color:#d6e6fa}
+.customer-chat-messages .chat-message small{display:block;font-size:10px;color:#8091a7;margin-bottom:5px}
+.customer-chat-messages .chat-message p{margin:0;color:#243d59;font-size:13px;line-height:1.5;white-space:pre-wrap}
+.chat-image-link{display:block;margin-top:8px}.chat-image-link img{display:block;max-width:min(260px,100%);max-height:260px;object-fit:contain;border-radius:9px}
+.chat-empty{padding:20px;text-align:center;color:#7c8da3;font-size:13px}
+.customer-chat-send{padding:11px 13px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #e5edf5;background:#fff;display:grid;grid-template-columns:1fr auto;gap:8px}
+.customer-chat-send textarea{grid-column:1/-1;width:100%;min-height:48px;max-height:120px;resize:vertical;border:1px solid #dce5f0;border-radius:10px;padding:11px;font:14px "DM Sans",Arial}
+.customer-chat-send .primary-btn{min-width:88px}
+.chat-compose-tools{display:flex;align-items:center;gap:10px;grid-column:1/-1}
+.chat-image-pick{display:inline-flex;align-items:center;justify-content:center;border:1px solid #dce6f2;border-radius:8px;padding:7px 11px;color:#1762b8;font-size:11px;font-weight:800;cursor:pointer}
+.chat-image-pick input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.chat-image-name{font-size:10px;color:#71839b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.customer-chat-dialog .chat-small-note{padding:0 14px 9px;margin:0;color:#8594a7;font-size:9px;background:#fff}
+@media(max-width:640px){
+ .tracking-chat-invite{align-items:stretch;flex-direction:column;padding:17px}.tracking-chat-invite .primary-btn{width:100%}
+ .customer-chat-overlay{align-items:stretch;justify-content:stretch;background:#fff}
+ .customer-chat-dialog{width:100%;height:100dvh;height:100%;max-height:100%;margin:0;border-radius:0;box-shadow:none}
+ .customer-chat-dialog-head{padding:calc(12px + env(safe-area-inset-top)) 14px 12px}
+ .customer-chat-send{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+}
