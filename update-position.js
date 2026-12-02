@@ -1,5 +1,5 @@
 import {supabase,requireAdmin,escapeHtml} from "./supabase-client.js";
-import {drawRouteMap,reverseGeocode,geocodePlace} from "./route-map.js?v=6";
+import {drawRouteMap,reverseGeocode,geocodePlace} from "./route-map.js?v=7";
 const select=document.getElementById("position-parcel");
 const host=document.getElementById("position-map");
 const status=document.getElementById("position-status");
@@ -21,7 +21,7 @@ async function draw(){
  if(moveMode&&map?.dragging)map.dragging.disable();
  setTimeout(()=>map?.invalidateSize(),150);
 }
-function setMoveMode(enabled){moveMode=enabled;const b=document.getElementById("position-move-mode");b.textContent=enabled?"✓ Move mode ON — TAP map to move pin":"✎ Enable move mode";b.classList.toggle("active",enabled);draw().catch(e=>tell(e.message,"error"));tell(enabled?"Touch mode is ON. TAP the map where the parcel is now; the map is locked so your finger places the pin instead of panning the map.":"Move mode is OFF. The map can be moved normally.","info");}
+function setMoveMode(enabled){moveMode=enabled;const b=document.getElementById("position-move-mode");b.textContent=enabled?"✓ Pin mode ON — tap anywhere to place ship":"🚢 Pin ship anywhere on map";b.classList.toggle("active",enabled);draw().catch(e=>tell(e.message,"error"));tell(enabled?"Pin mode is ON. Tap any point on the map, even off the planned route, to place the 🚢 ship marker. Drag the marker to fine-tune its position.":"Pin mode is OFF. Turn it on to place or move the ship marker.","info");}
 document.getElementById("position-move-mode").addEventListener("click",()=>setMoveMode(!moveMode));
 
 const positionSearch=document.getElementById("position-search");
@@ -39,7 +39,7 @@ async function loadSelected(){
  if(!current){if(map){map.remove();map=null;}host.innerHTML="";label.textContent="Choose a parcel to view its route";document.getElementById("publish-movement").disabled=true;return;}
  document.getElementById("publish-movement").disabled=false;
  if(!current.route_data?.origin||!current.route_data?.destination){tell("This parcel has no saved route yet. Add its route in Edit Parcel before updating its map position.","error");}
- else tell("Enable Move mode, then TAP the map to place the parcel position.","info");
+ else tell("Tap “Pin ship anywhere on map”, then tap any point on the map to place the ship marker.","info");
  updateLabel();await draw();
 }
 async function start(){
