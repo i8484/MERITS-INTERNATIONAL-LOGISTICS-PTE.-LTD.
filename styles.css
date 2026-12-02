@@ -196,3 +196,14 @@ body{background:#f5f8fc;color:var(--brand-text);font-family:"DM Sans",Arial,sans
  .info-strip{padding:21px;margin-bottom:35px}
  .footer-inner{gap:17px}
 }
+
+
+/* Customer-facing route map */
+.customer-route-map{margin:24px 0;padding:19px;border:1px solid #e3ebf5;border-radius:14px;background:#fff}
+.customer-map-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.customer-map-heading h3{font:800 18px Manrope,Arial,sans-serif;color:#102b50;margin:5px 0 0}
+.customer-map-heading>span{font-size:10px;font-weight:800;color:#1764d8;background:#edf4ff;padding:7px 10px;border-radius:30px}
+.customer-route-map-canvas{height:360px;overflow:hidden;border-radius:10px;background:#edf3fa}
+.customer-map-note{margin:10px 0 0;color:#8593a5;font-size:10px;line-height:1.5}
+.map-unavailable{padding:22px;color:#71839b;font-size:12px}
+@media(max-width:700px){.customer-route-map{padding:13px;margin:17px 0}.customer-route-map-canvas{height:280px}.customer-map-heading h3{font-size:16px}}
