@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#082b52">
+  <title>Create Shipment | MERITS INTERNATIONAL LOGISTICS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./admin.css?v=2">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="./admin.html" aria-label="Merits dashboard home">
+      <span class="brand-mark"><svg viewBox="0 0 64 64" role="img" aria-label="MERITS globe logo"><circle cx="31" cy="31" r="22" fill="none" stroke="currentColor" stroke-width="2.8"/><ellipse cx="31" cy="31" rx="10" ry="22" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 31h42M15 19h32M15 43h32M8 49c14 2 29-2 43-13" fill="none" stroke="currentColor" stroke-width="2"/><path d="M44 9l13 2-7 11" fill="none" stroke="#56b4ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="brand-name">MERITS<small>INTERNATIONAL LOGISTICS</small></span>
+    </a>
+    <div class="side-rule"></div>
+    <nav class="side-nav" aria-label="Admin navigation">
+      <a class="nav-item" href="./admin.html"><span class="nav-icon">⌂</span>Dashboard</a>
+      <a class="nav-item selected" href="./admin.html#shipments"><span class="nav-icon">⬡</span>Shipments</a>
+      <a class="nav-item" href="./admin.html#tracking"><span class="nav-icon">⌕</span>Tracking</a>
+      <a class="nav-item" href="./admin.html#quotes"><span class="nav-icon">▤</span>Quotes</a>
+      <a class="nav-item" href="./admin.html#messages"><span class="nav-icon">▱</span>Messages</a>
+      <a class="nav-item" href="./admin.html#settings"><span class="nav-icon">⚙</span>Settings</a>
+    </nav>
+    <div class="sidebar-bottom"><div class="world-art" aria-hidden="true">◌</div><strong>Global Logistics.<br>Made Simple.</strong><span class="route-line"></span></div>
+  </aside>
+  <main class="main-area">
+    <header class="topbar">
+      <label class="global-search"><span>⌕</span><input type="search" placeholder="Search shipments, tracking numbers..." aria-label="Search shipments and tracking numbers"></label>
+      <div class="top-actions"><a class="admin-menu" href="./admin.html">← Dashboard</a><span class="avatar">A</span><span class="admin-menu">Admin</span></div>
+    </header>
+    <div class="content create-content">
+      <div class="page-intro">
+        <div><div class="breadcrumb"><a href="./admin.html">Dashboard</a><span>/</span><span>Shipments</span><span>/</span><b>Create shipment</b></div><h1>Create shipment</h1><p>Enter the shipment information and save it as an internal draft.</p></div>
+        <span class="draft-status"><i></i> Admin draft · Not published</span>
+      </div>
+      <div class="workflow-notice"><span class="notice-icon">i</span><div><strong>Draft workspace only</strong><p>Saving here stores the information in this browser for this admin preview. It does not create a booking, assign a tracking number, dispatch a package, or send details to the customer website.</p></div></div>
+      <form id="shipment-form" class="shipment-form" novalidate>
+        <section class="form-panel">
+          <div class="form-section-head"><span class="form-step">01</span><div><h2>Sender information</h2><p>Who is sending this shipment?</p></div></div>
+          <div class="form-fields">
+            <label>Sender full name <em>*</em><input name="senderName" autocomplete="name" required placeholder="Enter sender's full name"></label>
+            <label>Sender email address<input name="senderEmail" type="email" autocomplete="email" placeholder="name@example.com"></label>
+            <label>Sender phone number<input name="senderPhone" autocomplete="tel" placeholder="Include country code"></label>
+            <label>Company name<input name="senderCompany" placeholder="Company (optional)"></label>
+          </div>
+        </section>
+        <section class="form-panel">
+          <div class="form-section-head"><span class="form-step">02</span><div><h2>Recipient information</h2><p>Who should receive this shipment?</p></div></div>
+          <div class="form-fields">
+            <label>Recipient full name <em>*</em><input name="recipientName" required placeholder="Enter recipient's full name"></label>
+            <label>Recipient email address<input name="recipientEmail" type="email" placeholder="name@example.com"></label>
+            <label>Recipient phone number<input name="recipientPhone" placeholder="Include country code"></label>
+            <label>Recipient company<input name="recipientCompany" placeholder="Company (optional)"></label>
+          </div>
+        </section>
+        <section class="form-panel">
+          <div class="form-section-head"><span class="form-step">03</span><div><h2>Route and delivery</h2><p>Set the planned origin and destination. These are draft details only.</p></div></div>
+          <div class="form-fields">
+            <label>Origin city / country <em>*</em><input name="origin" required placeholder="e.g. Lagos, Nigeria"></label>
+            <label>Destination city / country <em>*</em><input name="destination" required placeholder="e.g. Singapore"></label>
+            <label>Shipping method<select name="shippingMethod"><option value="">Select a method</option><option>Air freight</option><option>Sea freight</option><option>Road delivery</option><option>Multimodal</option></select></label>
+            <label>Requested pickup date<input name="pickupDate" type="date"></label>
+            <label class="full-field">Delivery address<textarea name="deliveryAddress" rows="2" placeholder="Recipient's delivery address (optional)"></textarea></label>
+          </div>
+        </section>
+        <section class="form-panel">
+          <div class="form-section-head"><span class="form-step">04</span><div><h2>Package information</h2><p>Describe the goods for internal preparation.</p></div></div>
+          <div class="form-fields">
+            <label>Package description <em>*</em><input name="packageDescription" required placeholder="Describe the contents"></label>
+            <label>Package type<select name="packageType"><option value="">Select package type</option><option>Documents</option><option>Parcel</option><option>Carton</option><option>Pallet</option><option>Commercial cargo</option><option>Other</option></select></label>
+            <label>Number of packages<input name="packageCount" type="number" min="1" step="1" placeholder="e.g. 1"></label>
+            <label>Total weight (kg)<input name="weightKg" type="number" min="0" step="0.01" placeholder="e.g. 2.5"></label>
+            <label>Length (cm)<input name="lengthCm" type="number" min="0" step="0.1" placeholder="Optional"></label>
+            <label>Width (cm)<input name="widthCm" type="number" min="0" step="0.1" placeholder="Optional"></label>
+            <label>Height (cm)<input name="heightCm" type="number" min="0" step="0.1" placeholder="Optional"></label>
+            <label>Declared value<input name="declaredValue" type="text" placeholder="Amount and currency (optional)"></label>
+            <label class="full-field">Handling instructions<textarea name="handlingNotes" rows="3" placeholder="Fragile, keep dry, special handling..."></textarea></label>
+          </div>
+        </section>
+        <section class="form-panel transfer-panel">
+          <div class="form-section-head"><span class="form-step">05</span><div><h2>Website transfer</h2><p>Customer-facing tracking remains switched off until a secure service is connected.</p></div></div>
+          <div class="transfer-state"><span class="transfer-lock">⌑</span><div><strong>Not connected — no data will be published</strong><p>When the backend is ready, an approved shipment can be sent to the customer website and assigned a genuine tracking reference. This preview currently saves drafts only.</p></div><span class="connection-pill">Offline</span></div>
+        </section>
+        <div class="form-feedback" id="form-feedback" role="status" aria-live="polite"></div>
+        <div class="form-actions">
+          <a class="secondary-button" href="./admin.html">Cancel</a>
+          <button class="secondary-button" id="reset-form" type="reset">Clear form</button>
+          <button class="save-button" type="submit"><span>▣</span> Save shipment draft</button>
+        </div>
+      </form>
+      <footer class="page-footer">MERITS INTERNATIONAL LOGISTICS PTE. LTD. <span>Admin interface preview</span></footer>
+    </div>
+  </main>
+</div>
+<script src="./create-shipment.js?v=1"></script>
+</body>
+</html>
