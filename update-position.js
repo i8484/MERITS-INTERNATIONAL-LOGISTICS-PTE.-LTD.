@@ -36,7 +36,8 @@ document.getElementById("set-position-by-search").addEventListener("click",async
 function setPosition(point,redrawMap=true){current.route_data={...(current.route_data||{}),current_position:point,updated_at:new Date().toISOString()};dirty=true;save.disabled=false;updateLabel();if(redrawMap)draw().catch(e=>tell(e.message,"error"));tell("Position changed. Save to publish this location to customer tracking.","success");}
 async function loadSelected(){
  const id=select.value;current=parcels.find(p=>p.id===id)||null;dirty=false;save.disabled=!current;
- if(!current){if(map){map.remove();map=null;}host.innerHTML="";label.textContent="Choose a parcel to view its route";document.getElementById("publish-movement").disabled=true;return;}\n document.getElementById("publish-movement").disabled=false;
+ if(!current){if(map){map.remove();map=null;}host.innerHTML="";label.textContent="Choose a parcel to view its route";document.getElementById("publish-movement").disabled=true;return;}
+ document.getElementById("publish-movement").disabled=false;
  if(!current.route_data?.origin||!current.route_data?.destination){tell("This parcel has no saved route yet. Add its route in Edit Parcel before updating its map position.","error");}
  else tell("Enable Move mode, then TAP the map to place the parcel position.","info");
  updateLabel();await draw();
