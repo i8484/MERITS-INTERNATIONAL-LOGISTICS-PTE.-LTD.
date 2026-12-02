@@ -1,5 +1,5 @@
 import { supabase } from "./supabase-client.js";
-import { drawRouteMap } from "./route-map.js?v=6";
+import { drawRouteMap } from "./route-map.js?v=7";
 
 const toggle=document.querySelector(".menu-toggle");
 const nav=document.querySelector(".nav");
