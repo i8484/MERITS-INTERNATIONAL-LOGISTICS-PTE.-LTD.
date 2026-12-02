@@ -27,10 +27,19 @@ async function lookupShipment(id,box){
       p=fallback.data;
     }
     if(!p){box.className="tracking-result";box.innerHTML='<div class="notice-state"><span class="notice-symbol">?</span><h2>Shipment not found</h2><p>Check the tracking reference and try again. Make sure there are no extra spaces.</p></div>';return;}
-    const {data:events,error:eventError}=await supabase.from("public_tracking_events").select("status,location,description,event_time").eq("tracking_id",p.tracking_id).order("event_time",{ascending:false});
+    const {data:events,error:eventError}=await supabase.from("public_tracking_events").select("status,location,description,event_time,movement_tag,image_urls").eq("tracking_id",p.tracking_id).order("event_time",{ascending:false});
     if(eventError)console.warn("Tracking history unavailable:",eventError);
     const status=pretty(p.status),delivered=String(p.status||"").toLowerCase()==="delivered"||Boolean(p.delivered_at);
-    const history=(events||[]).map((e,i)=>`<li class="tracking-step ${i===0?"is-latest":""}"><span class="timeline-marker"></span><div class="timeline-copy"><div class="timeline-heading"><strong>${esc(pretty(e.status))}</strong><time>${esc(date(e.event_time))}</time></div>${e.location?`<p class="timeline-location">⌖ ${esc(e.location)}</p>`:""}${e.description?`<p>${esc(e.description)}</p>`:""}</div></li>`).join("")||`<li class="tracking-step is-latest"><span class="timeline-marker"></span><div class="timeline-copy"><strong>${esc(status)}</strong><p>No public scan updates have been added yet.</p></div></li>`;
+    const history=(events||[]).map((e,i)=>{
+      const photos=(Array.isArray(e.image_urls)?e.image_urls:[]).slice(0,2).map((url,n)=>
+        '<a href="'+esc(url)+'" target="_blank" rel="noopener"><img src="'+esc(url)+'" alt="Shipment photo '+(n+1)+'" loading="lazy"></a>'
+      ).join("");
+      return '<li class="tracking-step '+(i===0?'is-latest':'')+'"><span class="timeline-marker"></span><div class="timeline-copy"><div class="timeline-heading"><strong>'+esc(e.movement_tag||pretty(e.status))+'</strong><time>'+esc(date(e.event_time))+'</time></div>'+
+        (e.location?'<p class="timeline-location">⌖ '+esc(e.location)+'</p>':'')+
+        (e.description?'<p>'+esc(e.description)+'</p>':'')+
+        (photos?'<div class="tracking-event-photos">'+photos+'</div>':'')+
+        '</div></li>';
+    }).join("")||'<li class="tracking-step is-latest"><span class="timeline-marker"></span><div class="timeline-copy"><strong>'+esc(status)+'</strong><p>No public scan updates have been added yet.</p></div></li>';
     box.className="tracking-result";
     box.innerHTML=`<div class="tracking-topline"><div><span class="tracking-kicker">SHIPMENT REFERENCE</span><h2>${esc(p.tracking_id)}</h2><p>Your shipment tracking details</p></div><span class="status-pill ${delivered?"status-delivered":""}"><i></i>${esc(status)}</span></div>
       <section class="route-card"><div class="route-point"><span>ORIGIN</span><strong>${esc(p.origin||"Not provided")}</strong></div><span class="route-connector">›</span><div class="route-point route-destination"><span>DESTINATION</span><strong>${esc(p.destination||"Not provided")}</strong></div></section>
