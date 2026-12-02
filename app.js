@@ -52,7 +52,7 @@ async function mountCustomerChat(box, trackingId){
       const {data,error}=await supabase.rpc("customer_chat_start",{p_tracking_id:trackingId,p_email:f.email.value.trim(),p_name:"Customer"});
       if(error){f.insertAdjacentHTML("beforeend",'<p class="chat-feedback">'+esc(error.message)+'</p>');b.disabled=false;b.textContent="Verify and open chat";return;}
       token=data.token;threadId=data.thread_id;localStorage.setItem(key,JSON.stringify({token,thread_id:threadId,}));
-      access.hidden=true;panel.hidden=false;await load();stopPolling();poller=setInterval(load,5000);
+      access.hidden=true;panel.hidden=false;await load();stopPolling();if(token)poller=setInterval(load,5000);
     });
   };
   const open=async()=>{
