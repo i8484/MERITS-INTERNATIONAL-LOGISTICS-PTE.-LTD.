@@ -1,5 +1,5 @@
 import {supabase,requireAdmin,escapeHtml} from "./supabase-client.js";
-import {drawRouteMap,reverseGeocode} from "./route-map.js?v=5";
+import {drawRouteMap,reverseGeocode,geocodePlace} from "./route-map.js?v=5";
 const select=document.getElementById("position-parcel");
 const host=document.getElementById("position-map");
 const status=document.getElementById("position-status");
@@ -23,6 +23,16 @@ async function draw(){
 }
 function setMoveMode(enabled){moveMode=enabled;const b=document.getElementById("position-move-mode");b.textContent=enabled?"✓ Move mode ON — TAP map to move pin":"✎ Enable move mode";b.classList.toggle("active",enabled);draw().catch(e=>tell(e.message,"error"));tell(enabled?"Touch mode is ON. TAP the map where the parcel is now; the map is locked so your finger places the pin instead of panning the map.":"Move mode is OFF. The map can be moved normally.","info");}
 document.getElementById("position-move-mode").addEventListener("click",()=>setMoveMode(!moveMode));
+
+const positionSearch=document.getElementById("position-search");
+document.getElementById("set-position-by-search").addEventListener("click",async()=>{
+ if(!current){tell("Select a parcel first.","error");return;}
+ const query=positionSearch.value.trim();if(!query){positionSearch.focus();tell("Enter the current town, city, port or address first.","error");return;}
+ const b=document.getElementById("set-position-by-search");b.disabled=true;b.textContent="Finding location…";
+ try{const point=await geocodePlace(query);point.label=query;setPosition(point);await draw();tell("Position set to "+query+". Press Save parcel position to publish it.","success");}
+ catch(e){tell(e.message,"error");}
+ finally{b.disabled=false;b.textContent="Set position from location";}
+});
 function setPosition(point){current.route_data={...(current.route_data||{}),current_position:point,updated_at:new Date().toISOString()};dirty=true;save.disabled=false;updateLabel();draw().catch(e=>tell(e.message,"error"));tell("Position changed. Save to publish this location to customer tracking.","success");}
 async function loadSelected(){
  const id=select.value;current=parcels.find(p=>p.id===id)||null;dirty=false;save.disabled=!current;
