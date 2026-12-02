@@ -43,7 +43,7 @@ export async function drawRouteMap(container,data,{interactive=false,onMapClick=
  }
  if(data?.current_position&&Number.isFinite(Number(data.current_position.lat))&&Number.isFinite(Number(data.current_position.lng))){
   const cp=data.current_position;
-  const marker=L.marker([cp.lat,cp.lng],{draggable:interactive,autoPan:interactive,zIndexOffset:1000}).addTo(map).bindPopup("<b>Current parcel position</b><br>"+String(cp.label||"Position set by MERITS"));
+  const marker=L.marker([cp.lat,cp.lng],{draggable:interactive,autoPan:interactive,zIndexOffset:1000,icon:L.divIcon({className:"",html:'<div style="width:34px;height:34px;border:3px solid #fff;border-radius:50%;background:#1764d8;box-shadow:0 2px 9px #142b4b66;display:grid;place-items:center;font-size:17px">📦</div>',iconSize:[34,34],iconAnchor:[17,17]})}.addTo(map).bindPopup("<b>Current parcel position</b><br>"+String(cp.label||"Position set by MERITS"));
   if(interactive)marker.on("dragend",()=>{const p=marker.getLatLng();onCurrentPositionChange?.({lat:p.lat,lng:p.lng});});
  }
  if(interactive&&onMapClick)map.on("click",e=>onMapClick({lat:e.latlng.lat,lng:e.latlng.lng}));
