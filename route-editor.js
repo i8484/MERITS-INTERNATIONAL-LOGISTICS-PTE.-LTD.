@@ -27,7 +27,7 @@ export function initRouteEditor({form,onStatus=()=>{}}){
       updateList();await redraw();tell("Map point added to the shipment route.","success");
     }catch(e){tell(e.message,"error");}finally{busy=false;}
   }});
-  updateList();updateCurrentLabel();
+  updateList();
   document.getElementById("route-distance").textContent=state.distance_m?((state.distance_m/1000).toFixed(0)+" km route estimate"):"Route overview — add both endpoints";
  }
  async function locate(which){
