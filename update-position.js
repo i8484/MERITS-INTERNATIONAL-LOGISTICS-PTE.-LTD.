@@ -15,8 +15,7 @@ async function draw(){
  if(!current)return;
  const route=current.route_data||{};
  map=await drawRouteMap(host,{...route,current_position:route.current_position||null},{interactive:true,
-  onMapClick:moveMode?async point=>{if(busy)return;busy=true;try{const name=await reverseGeocode(point.lat,point.lng);setPosition({...point,label:name});}catch(e){tell(e.message,"error");}finally{busy=false;}},
-  }:null,
+  onMapClick:moveMode?async point=>{if(busy)return;busy=true;try{const name=await reverseGeocode(point.lat,point.lng);setPosition({...point,label:name});}catch(e){tell(e.message,"error");}finally{busy=false;}}:null,
   onCurrentPositionChange:moveMode?point=>setPosition({...point,label:"Manually moved ship marker"}):null
  });
  setTimeout(()=>map?.invalidateSize(),150);
