@@ -1,4 +1,4 @@
-import {drawRouteMap,geocodePlace,reverseGeocode,routeGeometry} from "./route-map.js?v=6";
+import {drawRouteMap,geocodePlace,reverseGeocode,routeGeometry} from "./route-map.js?v=7";
 
 export function initRouteEditor({form,onStatus=()=>{}}){
  const host=document.getElementById("parcel-route-map");
