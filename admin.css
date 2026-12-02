@@ -102,3 +102,8 @@
 .position-panel .parcel-route-map{min-height:430px}
 .position-panel .form-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
 @media(max-width:640px){.position-panel .parcel-route-map{min-height:340px}.page-intro-actions{width:100%}.page-intro-actions a{flex:1;text-align:center}}
+
+/* Admin shipment update photo previews */
+.event-photo-row{display:flex;flex-wrap:wrap;gap:8px;margin:9px 0}
+.event-photo-thumb{width:90px;height:70px;object-fit:cover;border-radius:7px;border:1px solid #dce6f2}
+.form-hint{font-size:11px;color:#71839b;line-height:1.5}
