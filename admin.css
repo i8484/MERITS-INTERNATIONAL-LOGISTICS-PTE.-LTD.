@@ -89,3 +89,7 @@
 .route-editor-status.success{background:#eaf8f1;color:#18794e}.route-editor-status.error{background:#fff0f0;color:#a63e43}
 .route-map-disclaimer{font-size:10px;color:#8795a6;line-height:1.5;margin:9px 0 0}
 @media(max-width:700px){.route-editor-controls{grid-template-columns:1fr}.parcel-route-map{height:300px}.route-map-caption{font-size:9px}}
+
+/* Current parcel position controls */
+.route-current-tools small{display:block;margin-top:8px;color:#52647b;font-size:12px;line-height:1.5;}
+.route-current-tools #route-clear-current{margin-top:7px;}
