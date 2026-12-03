@@ -695,3 +695,9 @@ a{transition:color .22s ease,background .22s ease,border-color .22s ease,transfo
  .premium-button,.premium-outline-button{padding:0 16px;font-size:9px}
  .footer-inner{gap:25px 14px}
 }
+
+/* Signature navigation action */
+.site-nav a[href="quote.html"]{padding:13px 17px;border:1px solid rgba(178,139,85,.62);color:var(--brand-forest);font-size:9px;letter-spacing:.1em;text-transform:uppercase}
+.site-nav a[href="quote.html"]:after{display:none}
+.site-nav a[href="quote.html"]:hover{background:var(--brand-forest);border-color:var(--brand-forest);color:#fff}
+@media(max-width:700px){.site-nav a[href="quote.html"]{margin-top:6px;text-align:center;border-color:#c9d4c8}}
