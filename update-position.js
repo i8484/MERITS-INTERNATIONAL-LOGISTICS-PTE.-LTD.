@@ -29,9 +29,16 @@ document.getElementById("set-position-by-search").addEventListener("click",async
  if(!current){tell("Select a parcel first.","error");return;}
  const query=positionSearch.value.trim();if(!query){positionSearch.focus();tell("Enter the current town, city, port or address first.","error");return;}
  const b=document.getElementById("set-position-by-search");b.disabled=true;b.textContent="Finding location…";
- try{const point=await geocodePlace(query);point.label=query;setPosition(point,false);await draw();tell("Position set to "+query+". Press Save parcel position to publish it.","success");}
+ try{
+  const point=await geocodePlace(query);
+  point.label=query;
+  setPosition(point,false);
+  await draw();
+  await savePosition(true);
+  tell("Ship marker placed and saved at "+query+". It will remain on the customer tracking map until you remove it.","success");
+ }
  catch(e){tell(e.message,"error");}
- finally{b.disabled=false;b.textContent="Set position from location";}
+ finally{b.disabled=false;b.textContent="Place ship at this address";}
 });
 function setPosition(point,redrawMap=true){current.route_data={...(current.route_data||{}),current_position:point,updated_at:new Date().toISOString()};dirty=true;save.disabled=false;updateLabel();if(redrawMap)draw().catch(e=>tell(e.message,"error"));tell("Position changed. Save to publish this location to customer tracking.","success");}
 async function loadSelected(){
@@ -57,13 +64,30 @@ useLocation.addEventListener("click",()=>{
  useLocation.disabled=true;tell("Requesting your device location…");
  navigator.geolocation.getCurrentPosition(async pos=>{try{const lat=pos.coords.latitude,lng=pos.coords.longitude;const name=await reverseGeocode(lat,lng);setPosition({lat,lng,label:"Device location — "+name});}catch(e){tell(e.message,"error");}finally{useLocation.disabled=false;}},err=>{tell("Could not get your location: "+err.message+". You can still click anywhere on the map.","error");useLocation.disabled=false;},{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
 });
-document.getElementById("clear-position").addEventListener("click",()=>{if(!current)return;current.route_data={...(current.route_data||{}),current_position:null,updated_at:new Date().toISOString()};dirty=true;save.disabled=false;updateLabel();draw().catch(e=>tell(e.message,"error"));tell("Position cleared. Save to remove it from customer tracking.","info");});
-save.addEventListener("click",async()=>{
- if(!current||!dirty)return;save.disabled=true;save.textContent="Saving…";
- try{const payload={...(current.route_data||{}),updated_at:new Date().toISOString()};const {data,error}=await supabase.from("parcels").update({route_data:payload}).eq("id",current.id).select("id,route_data").single();if(error)throw error;current.route_data=data.route_data;dirty=false;tell("Parcel position saved. The customer tracking page will show this last saved position.","success");}
- catch(e){tell("Position was not saved: "+(e.message||String(e)),"error");save.disabled=false;}
- finally{save.textContent="Save parcel position";}
+document.getElementById("clear-position").addEventListener("click",async()=>{
+ if(!current)return;
+ if(!current.current_position){tell("There is no saved ship marker to remove.","info");return;}
+ if(!confirm("Remove the ship marker from this shipment’s customer tracking map?"))return;
+ current.route_data={...(current.route_data||{}),current_position:null,updated_at:new Date().toISOString()};
+ dirty=true;save.disabled=false;updateLabel();
+ try{await draw();const ok=await savePosition(true);if(ok)tell("Ship marker removed from customer tracking. It will stay removed until you place another one.","success");}
+ catch(e){tell(e.message,"error");}
 });
+async function savePosition(quiet=false){
+ if(!current||!dirty)return false;
+ save.disabled=true;save.textContent="Saving…";
+ try{
+  const payload={...(current.route_data||{}),updated_at:new Date().toISOString()};
+  const {data,error}=await supabase.from("parcels").update({route_data:payload}).eq("id",current.id).select("id,route_data").single();
+  if(error)throw error;
+  current.route_data=data.route_data;dirty=false;save.disabled=false;
+  if(!quiet)tell("Parcel position saved. The customer tracking page will show this last saved position.","success");
+  return true;
+ }catch(e){
+  tell("Position was not saved: "+(e.message||String(e)),"error");save.disabled=false;return false;
+ }finally{save.textContent="Save parcel position";}
+}
+save.addEventListener("click",()=>savePosition(false));
 document.getElementById("publish-movement").addEventListener("click",async()=>{
  const feedback=document.getElementById("movement-feedback");
  const say=(message,kind="info")=>{feedback.textContent=message;feedback.className="route-editor-status "+kind;};
