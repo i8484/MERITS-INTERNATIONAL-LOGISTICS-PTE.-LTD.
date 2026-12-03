@@ -180,3 +180,41 @@ if(cookieNotice){
     cookieNotice.hidden=true;try{localStorage.setItem("merits-cookie-notice-v1","seen");}catch{}
   });
 }
+
+
+/* Public quote and contact enquiry submission */
+document.querySelectorAll("[data-enquiry-form]").forEach(form=>{
+  form.addEventListener("submit",async event=>{
+    event.preventDefault();
+    const note=form.querySelector("[data-form-note]");
+    const button=form.querySelector('button[type="submit"]');
+    const setNote=(message,state)=>{if(note){note.textContent=message;note.className="form-note form-feedback "+state;}};
+    if(form.elements.website?.value)return;
+    if(!form.reportValidity())return;
+    const values=Object.fromEntries(new FormData(form).entries());
+    const consent=values.privacy_consent==="on";
+    if(!consent){setNote("Please confirm the privacy notice before sending.", "error");return;}
+    const payload={...values};delete payload.name;delete payload.email;delete payload.phone;delete payload.subject;delete payload.privacy_consent;delete payload.website;
+    const enquiryType=form.dataset.enquiryType;
+    if(!["quote","contact"].includes(enquiryType)){setNote("This form is not configured. Please contact us through the tracking chat.", "error");return;}
+    button.disabled=true;const oldLabel=button.textContent;button.textContent="Sending securely…";setNote("Saving your enquiry…","info");
+    try{
+      const {error}=await supabase.from("website_enquiries").insert({
+        enquiry_type:enquiryType,
+        name:String(values.name||"").trim(),
+        email:String(values.email||"").trim().toLowerCase(),
+        phone:String(values.phone||"").trim()||null,
+        subject:String(values.subject|| (enquiryType==="quote"?"Shipping quote request":"Website contact")).trim(),
+        details:payload
+      });
+      if(error)throw error;
+      form.reset();
+      setNote(enquiryType==="quote"?"Thank you. Your quote request has been received and saved. The MERITS team can now review it in the Quote Requests inbox.":"Thank you. Your message has been received and saved. The MERITS team can now review it in the Contact Messages inbox.","success");
+      button.textContent="Sent successfully";
+    }catch(error){
+      console.error("Enquiry submission failed",error);
+      setNote("We could not save your enquiry just now. Please check your connection and try again. Your form details have not been sent.","error");
+      button.disabled=false;button.textContent=oldLabel;
+    }
+  });
+});
