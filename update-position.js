@@ -66,7 +66,7 @@ useLocation.addEventListener("click",()=>{
 });
 document.getElementById("clear-position").addEventListener("click",async()=>{
  if(!current)return;
- if(!current.current_position){tell("There is no saved ship marker to remove.","info");return;}
+ if(!current.route_data?.current_position){tell("There is no saved ship marker to remove.","info");return;}
  if(!confirm("Remove the ship marker from this shipment’s customer tracking map?"))return;
  current.route_data={...(current.route_data||{}),current_position:null,updated_at:new Date().toISOString()};
  dirty=true;save.disabled=false;updateLabel();
